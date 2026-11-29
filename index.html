@@ -136,7 +136,8 @@
     "firebase/app": "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js",
     "firebase/ai": "https://www.gstatic.com/firebasejs/12.19.0/firebase-ai.js",
     "firebase/firestore": "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js",
-    "firebase/auth": "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js"
+    "firebase/auth": "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js",
+    "firebase/app-check": "https://www.gstatic.com/firebasejs/12.19.0/firebase-app-check.js"
   }
 }
 </script>
@@ -487,6 +488,7 @@
 
 <script type="module">
 import { initializeApp } from "firebase/app";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode } from "firebase/ai";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendEmailVerification, sendPasswordResetEmail } from "firebase/auth";
 import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, setDoc } from "firebase/firestore";
@@ -503,6 +505,15 @@ const firebaseConfig = {
   appId: "1:591728185153:web:9a1d6c2ed2b6621a26dbc0"
 };
 const app = initializeApp(firebaseConfig);
+
+// App Check (reCAPTCHA Enterprise): must run BEFORE getAI / getFirestore / getAuth,
+// so every Firebase request carries a token. Replace YOUR_RECAPTCHA_SITE_KEY with the
+// site key from Firebase Console > App Check (create it under reCAPTCHA Enterprise).
+// The site key is public by design (it is not a secret), so it is safe to push to GitHub.
+const appCheck = initializeAppCheck(app, {
+  provider: new ReCaptchaEnterpriseProvider("YOUR_RECAPTCHA_SITE_KEY"),
+  isTokenAutoRefreshEnabled: true
+});
 
 
 const ai = getAI(app, { backend: new GoogleAIBackend() });
