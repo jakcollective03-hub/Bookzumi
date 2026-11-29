@@ -507,11 +507,11 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 
 // App Check (reCAPTCHA Enterprise): must run BEFORE getAI / getFirestore / getAuth,
-// so every Firebase request carries a token. Replace YOUR_RECAPTCHA_SITE_KEY with the
-// site key from Firebase Console > App Check (create it under reCAPTCHA Enterprise).
+// so every Firebase request carries a token. Site key "Bookzumi web" from
+// Firebase Console > App Check (reCAPTCHA Enterprise).
 // The site key is public by design (it is not a secret), so it is safe to push to GitHub.
 const appCheck = initializeAppCheck(app, {
-  provider: new ReCaptchaEnterpriseProvider("YOUR_RECAPTCHA_SITE_KEY"),
+  provider: new ReCaptchaEnterpriseProvider("6Le9RjcuAAAALz0EeHebwU2iKrS1fEwSjn6fnIG"),
   isTokenAutoRefreshEnabled: true
 });
 
