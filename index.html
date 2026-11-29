@@ -1,0 +1,2184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2f4a3a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bookzumi">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="512x512" href="app-icon.png">
+<link rel="apple-touch-icon" href="app-icon.png">
+<title>Bookzumi · Photo + Voice + Manual entry</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+
+  body { font-family: "Kalam", "Comic Sans MS", cursive; color: #3a2e22; max-width: 560px; margin: 0 auto; padding: 16px 16px 110px;
+    background-color: #f6f1e7;
+    background-image:
+      linear-gradient(rgba(138,111,82,.16) 2px, transparent 2px),
+      linear-gradient(90deg, rgba(138,111,82,.16) 2px, transparent 2px),
+      linear-gradient(90deg, rgba(138,111,82,.10) 2px, transparent 2px);
+    background-size: 72px 36px, 72px 36px, 72px 36px;
+    background-position: 0 0, 0 0, 36px 18px; }
+  h1 { font-family: "Press Start 2P", "Caveat", cursive; font-size: 28px; line-height: 1.4; color: #2f4a3a; margin: 8px 0 0; transform: rotate(-2deg); text-shadow: 2px 2px 0 #b7dfc2; }
+  h2 { font-family: "Caveat", "Kalam", cursive; font-size: 32px; color: #2f4a3a; margin: 8px 0; }
+  h3 { font-size: 20px; margin: 6px 0; }
+  .card { position: relative; background: #fffdf6; border: 5px solid #8a6f52; outline: 2px solid #5d4037; outline-offset: -2px; border-radius: 6px; box-shadow: 0 4px 0 #5d4037, 2px 3px 0 rgba(107,79,58,.18); padding: 20px 16px 16px; margin: 18px 0 12px; overflow: visible; }
+  .card::before { content: ""; position: absolute; top: -13px; left: 10px; right: 10px; height: 24px; background-image: url("divider-vine.png"); background-size: auto 24px; background-repeat: repeat-x; background-position: center; pointer-events: none; }
+  .card::after { content: ""; position: absolute; top: 6px; right: 10px; width: 10px; height: 10px; border-radius: 50%; background: #ffe9a8; box-shadow: 0 0 8px 3px rgba(255,233,168,.9), 0 22px 0 #ffe9a8, 0 22px 8px 3px rgba(255,233,168,.7); pointer-events: none; }
+  .wobbly { border: 2px solid #6b4f3a; border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px; }
+  button { background: #2f4a3a; color: #fff; border: none; border-radius: 10px; padding: 12px 18px; font-size: 16px; font-family: inherit; cursor: pointer; transition: transform .08s ease; }
+  button:active { transform: scale(.95); }
+  button:disabled { opacity: .5; }
+  button.green { background: #2f4a3a; color: #fdfbef; font-weight: bold; }
+  button.mint { background: #cde6c5; color: #2f4a3a; font-weight: bold; }
+  button.ghost { background: #fffdf6; color: #3a2e22; border: 2px solid #6b4f3a; }
+  select, input[type="text"], input[type="number"], input[type="date"], input[type="file"] { font-size: 16px; font-family: inherit; margin: 6px 0; padding: 8px; border: 2px solid #6b4f3a; border-radius: 10px; background: #fffef9; width: 100%; box-sizing: border-box; }
+  label { font-size: 14px; color: #8a7a63; display: block; margin-top: 8px; }
+  img { max-width: 100%; border-radius: 10px; margin-top: 10px; }
+  pre { white-space: pre-wrap; word-break: break-word; background: #eef3e6; padding: 12px; border-radius: 10px; }
+  .small { color: #6b6b6b; font-size: 13px; }
+  .total { font-family: "Caveat", cursive; font-size: 52px; font-weight: bold; color: #2f4a3a; line-height: 1.1; }
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadein .28s ease both; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .tabs { display: flex; gap: 8px; margin: 10px 0; }
+  .tabs button { flex: 1; padding: 8px 4px; }
+  .tabs button.on { background: #2f4a3a; color: #fdfbef; font-weight: bold; }
+  .tabs button.off { background: #fffdf6; color: #3a2e22; }
+  .row { display: flex; gap: 10px; align-items: center; }
+  .menu-row { display: flex; align-items: center; gap: 10px; width: 100%; background: #fffdf6; color: #3a2e22; border: 2px solid #8a6f52; border-radius: 12px; padding: 12px 14px; margin: 8px 0; font-size: 18px; text-align: left; font-family: inherit; }
+  .menu-row .chev { margin-left: auto; color: #8a7a63; }
+  .menu-row .small { color: #8a7a63; }
+  .row > * { flex: 1; }
+  .item { display: flex; gap: 10px; align-items: center; }
+  .item .main { flex: 1; min-width: 0; }
+  .bar { height: 28px; background: #a8c8a8; border: 2px solid #6b4f3a; border-radius: 18px; padding: 2px 10px; font-weight: bold; color: #2f4a3a; white-space: nowrap; overflow: hidden; }
+  nav { position: fixed; left: 0; right: 0; bottom: 0; background: #f6f1e7; border-top: 2px solid #6b4f3a; padding: 8px; z-index: 30; }
+  nav .inner { max-width: 560px; margin: 0 auto; display: flex; gap: 6px; }
+  nav button { flex: 1; background: transparent; color: #8a7a63; font-size: 15px; padding: 6px 2px; }
+  nav button.on { color: #2f4a3a; font-weight: bold; }
+
+  @keyframes blink { 0%, 91%, 100% { transform: scaleY(1); } 94%, 96% { transform: scaleY(.08); } }
+  .cat-eyes { transform-box: fill-box; transform-origin: center; animation: blink 3.5s ease-in-out infinite; }
+  @keyframes bounce { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-9px); } }
+  .cat-bounce { animation: bounce .55s ease; }
+
+  .vine { width:100%; margin:2px 0 0; border-radius:0; }
+  .garden { text-align:center; }
+  .garden img.sleep { width:100%; max-width:340px; margin:0; border-radius:0; }
+  .garden .plants { display:flex; justify-content:center; align-items:flex-end; gap:10px; margin-top:2px; }
+  .garden .plants img { width:58px; margin:0; border-radius:0; }
+  .cat-avatar-img { width:120px; height:120px; margin:0; cursor:pointer; border-radius:0; object-fit:cover; }
+  .sitting-cat { width:150px; margin:0; border-radius:0; }
+  .speech-tile { width:84px; margin:0 auto 4px; display:block; }
+  .mic-tile { background:none; border:none; box-shadow:none; padding:0; width:96px; margin:0 auto 6px; display:block; cursor:pointer; }
+  .mic-tile img { width:96px; height:96px; display:block; border-radius:8px; }
+  .mic-tile:active img { transform: scale(.94); }
+  .mic-tile.recording img { outline:3px solid #e05252; outline-offset:3px; animation: micPulse 1s infinite; }
+  @keyframes micPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(224,82,82,.45); } 50% { box-shadow: 0 0 0 14px rgba(224,82,82,0); } }
+  .frame-cats { width:110px; margin:0 auto; display:block; border-radius:0; }
+  .mini-plant { width:44px; margin:0; border-radius:0; vertical-align:middle; }
+
+  .avatar-wrap { display:inline-block; animation: earTwitch 6s ease-in-out infinite; transform-origin: 50% 15%; }
+  @keyframes earTwitch { 0%, 88%, 100% { transform: rotate(0deg); } 90% { transform: rotate(-3deg); } 92% { transform: rotate(2deg); } 94% { transform: rotate(0deg); } }
+  .cat-avatar-img { animation: catBlink 4.2s ease-in-out infinite; transform-origin: center; }
+  .cat-avatar-img.no-blink { animation: none; }
+  .avatar-pick.on { outline:3px solid #2f4a3a; }
+  @keyframes catBlink { 0%, 91%, 100% { transform: scaleY(1); } 94%, 96% { transform: scaleY(.82); } }
+  .garden .plants img { transition: transform .3s ease; transform-origin: bottom center; cursor:pointer; }
+  .garden .plants img:hover, .garden .plants img:active { transform: rotate(-7deg) translateY(-5px) scale(1.12); }
+  .btn-plant { width:22px; margin:0; vertical-align:middle; border-radius:0; transition: transform .3s ease; transform-origin: bottom center; }
+  button:hover .btn-plant, button:active .btn-plant { transform: rotate(-14deg) translateY(-3px) scale(1.25); }
+
+  #walkCat { position:fixed; left:0; bottom:78px; width:180px; z-index:35; cursor:grab; pointer-events:auto; touch-action:none; }
+  #walkCat.falling { transition: bottom .38s cubic-bezier(.55,.06,.68,.19); }
+  #walkCat.landed img { animation: landSquash .3s ease; transform-origin: bottom center; }
+  .receipt-thumb { width:48px; height:48px; object-fit:cover; border-radius:8px; cursor:pointer; flex:none; }
+  #confirmReceipt { max-width:100%; max-height:180px; display:none; border-radius:8px; margin:8px 0; cursor:pointer; }
+  #receiptViewer { position: fixed; inset: 0; background: rgba(0,0,0,.85); z-index: 1000; display: none; align-items: center; justify-content: center; cursor: pointer; }
+  #receiptViewer.show { display: flex; }
+  #receiptViewer img { max-width: 92vw; max-height: 88vh; border-radius: 8px; }
+  #splash { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #f6f1e7; cursor: pointer; transition: opacity .6s ease; }
+  #splash.hide { opacity: 0; pointer-events: none; }
+  #splash img { width: min(85vw, 520px); height: auto; animation: splashZoom 1.8s ease; }
+  @keyframes splashZoom { 0% { transform: scale(.65); } 60% { transform: scale(1.03); } 100% { transform: scale(1); } }
+  .splash-title { font-family: "Press Start 2P", monospace; font-size: 24px; color: #2e4b3a; margin-top: 20px; text-shadow: 2px 2px 0 #b7dfc2; }
+  .splash-skip { margin-top: 14px; }
+  #btnLang { position: fixed; top: 10px; right: 10px; z-index: 60; padding: 6px 12px; font-size: 14px; }
+  #saveCoin { position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%) scale(.5); width: 200px; height: 200px; z-index: 999; display: none; pointer-events: none; }
+  #saveCoin.show { display: block; animation: coinPop 2s ease forwards; }
+  @keyframes coinPop { 0% { transform: translate(-50%,-50%) scale(.5) rotateY(0deg); opacity: 0; } 15% { transform: translate(-50%,-50%) scale(1.15) rotateY(180deg); opacity: 1; } 30% { transform: translate(-50%,-50%) scale(1) rotateY(360deg); } 50% { transform: translate(-50%,-50%) scale(1.1) rotateY(540deg); } 70% { transform: translate(-50%,-50%) scale(1) rotateY(720deg); opacity: 1; } 100% { transform: translate(-50%,-50%) scale(1) rotateY(720deg); opacity: 0; } }
+  @keyframes landSquash { 0% { transform: scaleY(1); } 40% { transform: scaleY(.75); } 100% { transform: scaleY(1); } }
+  #walkCat.held { cursor:grabbing; }
+  #walkCat.held img { transform: rotate(8deg); }
+  #walkCat img { width:180px; height:132px; object-fit:contain; object-position:bottom; margin:0; border-radius:0; display:block; }
+  #walkCat img, .weed { user-select:none; -webkit-user-select:none; -webkit-user-drag:none; }
+  #walkCat .help-bubble { position:absolute; top:-38px; left:50%; transform:translateX(-50%); background:#fffdf6; border:2px solid #6b4f3a; border-radius:14px; padding:4px 10px; font-size:14px; font-weight:bold; color:#3a2e22; white-space:nowrap; pointer-events:none; animation: helpBob 1.6s ease-in-out infinite; }
+  #walkCat .help-bubble::after { content:""; position:absolute; left:50%; bottom:-8px; transform:translateX(-50%); border:6px solid transparent; border-top-color:#6b4f3a; border-bottom:0; }
+  @keyframes helpBob { 0%,100% { margin-top:0; } 50% { margin-top:-4px; } }
+  #walkCat.flip img { transform: scaleX(-1); }
+  #walkCat .bubble { position:absolute; top:-28px; left:50%; transform:translateX(-50%); background:#fffdf6; border:2px solid #6b4f3a; border-radius:12px; padding:2px 8px; font-size:13px; white-space:nowrap; display:none; }
+  #walkCat .bubble.show { display:inline-block; }
+
+  .weed-host { position: relative; overflow: visible; }
+  .weed { position: absolute; width: 52px; height: 52px; z-index: 5; pointer-events: auto; cursor: pointer; transition: opacity .25s ease, transform .25s ease; animation: weedGrow .6s ease; transform-origin: bottom center; overflow: visible; }
+  .weed.weeded { opacity: 0; transform: scale(0) rotate(40deg); pointer-events: none; }
+  @keyframes weedGrow { from { transform: scale(0); } to { transform: scale(1); } }
+  .toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); background: #2f4a3a; color: #fdfbef; padding: 10px 18px; border-radius: 12px; font-weight: bold; z-index: 50; display: none; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "firebase/app": "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js",
+    "firebase/ai": "https://www.gstatic.com/firebasejs/12.19.0/firebase-ai.js",
+    "firebase/firestore": "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js",
+    "firebase/auth": "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="splash"><img src="splash-cat.png" alt="Grey cat"><div class="splash-title">Bookzumi</div><p class="small splash-skip">Tap to skip</p></div>
+<h1>Bookzumi</h1>
+<button id="btnLang" class="ghost">🌐 中文</button>
+<p class="small">Photo + Voice + Manual, confirm before saving</p>
+<img src="divider-vine.png" class="vine" alt="Vine divider">
+<p class="small" id="fbStatus">Connecting…</p>
+
+
+<section class="screen active" id="screen-home">
+  <div class="card">
+    <p>This month · Total</p>
+    <p class="total"><span id="homeTotal">—</span> <span id="homeBase">CNY</span></p>
+    <p id="homeConverted" class="small">—</p>
+    <p class="small" id="rateCaption">Loading rate…</p>
+    <p class="small">Target currency (pick the one to convert into):
+      <select id="baseCurrencyTop" style="width:auto;display:inline-block">
+        <option value="CNY">CNY</option>
+        <option value="CAD">CAD</option>
+        <option value="USD">USD</option>
+      </select>
+    </p>
+    <p class="small">You don't need to pick the receipt's currency — AI detects it.</p>
+  </div>
+
+  <div class="row">
+    <button class="green" id="btnPhoto"><img src="plant-5.png" class="btn-plant" alt=""> 📷 Photo entry</button>
+    <button class="mint" id="btnSpeech"><img src="plant-3.png" class="btn-plant" alt=""> 🎙️ Voice entry</button>
+  </div>
+  <button class="ghost" id="btnManual" style="width:100%;margin-top:10px">✏️ Manual entry</button>
+
+
+  <div class="card" id="photoCard" style="display:none">
+    <h3>📷 Photo entry</h3>
+    <label>Pick a receipt photo:</label>
+    <button class="green" id="btnAlbum" style="width:100%">📷 Pick a receipt photo</button>
+    <input type="file" id="photoAlbum" accept="image/*" style="display:none">
+    <img src="frame-cats.png" class="frame-cats" alt="Cat photo frame">
+    <img id="preview" style="display:none" alt="Receipt preview">
+    <br><br>
+    <button class="green" id="runPhoto">Read this receipt</button>
+    <p id="photoStatus" class="small"></p>
+    <pre id="photoResult">Not read yet — pick a photo first.</pre>
+  </div>
+
+
+  <div class="card" id="speechCard" style="display:none">
+    <h3>🎙️ Voice entry</h3>
+    <p class="small">Tap the tile and speak, e.g. “I spent 21.46 CAD on lunch today.” If your browser can't use the mic, type below instead.</p>
+    <button class="mic-tile" id="btnMic" aria-label="Tap to speak"><img src="icon-speech.png" alt="Tap to speak"></button>
+    <span id="micStatus" class="small">Not listening</span>
+    <label>Language I speak:</label>
+    <select id="speechLang"><option value="Chinese">Chinese</option><option value="English">English</option><option value="French">Français</option></select>
+    <label>Or type it:</label>
+    <input type="text" id="speechText" placeholder="e.g. lunch 15 dollars">
+    <button class="green" id="runSpeech">Read this sentence</button>
+    <p id="speechStatus" class="small"></p>
+    <p class="small">Playback (tap play to check it's your voice):</p>
+    <audio id="recPlayback" controls style="width:100%;display:none"></audio>
+  </div>
+
+
+  <div class="card" id="manualCard" style="display:none">
+    <h3>✏️ Manual entry</h3>
+    <label>Merchant</label><input type="text" id="mMerchant" placeholder="e.g. Walmart">
+    <div class="row">
+      <div><label>Amount</label><input type="number" id="mAmount" placeholder="0.00" step="0.01"></div>
+      <div><label>Currency</label>
+        <select id="mCurrency"><option value="CAD">CAD</option><option value="CNY">CNY</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="JPY">JPY</option><option value="AUD">AUD</option><option value="HKD">HKD</option></select>
+      </div>
+    </div>
+    <div class="row">
+      <div><label>Category</label>
+        <select id="mCategory"><option value="Grocery">Grocery</option><option value="Dining">Dining</option><option value="Transport">Transport</option><option value="Club supplies">Club supplies</option><option value="Other">Other</option></select>
+      </div>
+      <div><label>Project</label>
+        <select id="mProject"><option value="Personal">Personal</option><option value="Club">Club</option></select>
+      </div>
+    </div>
+    <label>Date</label><input type="date" id="mDate">
+    <button class="green" id="runManual" style="width:100%;margin-top:10px">Go to Confirm →</button>
+    <p id="manualStatus" class="small"></p>
+  </div>
+
+  <div class="tabs" id="filterTabs">
+    <button data-filter="All" class="on">All</button>
+  </div>
+  <p class="small" style="text-align:right;margin:2px 0 0"><button class="ghost" id="btnAddProjectTab" style="padding:2px 10px">＋ Add identity</button></p>
+  <div id="expenseList"></div>
+  <div class="card garden">
+    <img src="cat-sleeping.png" class="sleep" alt="Sleeping cat">
+    <div class="plants">
+      <img src="plant-1.png" alt="Flower">
+      <img src="plant-2.png" alt="Plant">
+      <img src="plant-3.png" alt="Clover">
+      <img src="plant-4.png" alt="Potted plant">
+    </div>
+    <p class="small">Little garden · the sleeping cat is on guard 🐾</p>
+  </div>
+</section>
+
+
+<section class="screen" id="screen-confirm">
+  <h2>Confirm Expense <img src="plant-5.png" class="mini-plant" alt="Flower"></h2>
+  <p class="small">Check before saving — fix anything here. Receipts show the tax-included total, so tax is never added twice.</p>
+  <div class="card">
+    <p class="small">Snapshot Rate</p>
+    <p class="total" style="font-size:36px"><span id="cAmount">—</span> <span id="cCurrency">—</span></p>
+    <p id="cConverted">—</p>
+    <p class="small" id="cHst"></p>
+    <p class="small" id="cRate"></p>
+  </div>
+  <div class="card">
+    <label>Merchant</label><input type="text" id="dMerchant">
+    <div class="row">
+      <div><label>Amount</label><input type="number" id="dAmount" step="0.01"></div>
+      <div><label>Currency</label>
+        <input id="dCurrency" list="currencyList" placeholder="e.g. GBP / EUR / KRW, or type your own" maxlength="3" style="text-transform:uppercase"><datalist id="currencyList"><option value="CAD"></option><option value="CNY"></option><option value="USD"></option><option value="EUR"></option><option value="GBP"></option><option value="JPY"></option><option value="AUD"></option><option value="HKD"></option><option value="KRW"></option><option value="CHF"></option><option value="SGD"></option><option value="NZD"></option></datalist>
+      </div>
+    </div>
+    <div class="row">
+      <div><label>Category</label>
+        <select id="dCategory"><option value="Grocery">Grocery</option><option value="Dining">Dining</option><option value="Transport">Transport</option><option value="Club supplies">Club supplies</option><option value="Other">Other</option></select>
+      </div>
+      <div><label>Project</label>
+        <select id="dProject"><option value="Personal">Personal</option><option value="Club">Club</option></select>
+      </div>
+    </div>
+    <label>Date</label><input type="date" id="dDate">
+    <label>Note</label><input type="text" id="dNote" placeholder="e.g. Weekly grocery">
+    <label>Tax (auto by currency: CAD HST 13% / GBP VAT 20% / EUR MwSt 19% / USD 0%)</label>
+    <select id="dTax">
+      <option value="included">Tax-included total (receipt default, tax already in the total)</option>
+      <option value="pretax">Pre-tax price (tax is added on top)</option>
+      <option value="none">No tax</option>
+    </select>
+    <label>Custom tax rate % (optional)</label><input type="number" id="dTaxRate" step="0.01" min="0" max="100" placeholder="Leave empty for the default rate, e.g. 20">
+    <p class="small">Don't know this country's tax? Leave it empty for the default, or fill in your own rate. To save a country's tax for good, add it once in Me → My taxes.</p>
+    <img id="confirmReceipt" alt="Receipt">
+    <p class="small" id="draftBanner"></p>
+    <div class="row" style="margin-top:12px">
+      <button class="ghost" id="btnBackHome">← Back</button>
+      <button class="green" id="btnSave">💾 Save</button>
+    </div>
+    <p id="saveStatus" class="small"></p>
+  </div>
+</section>
+
+
+<section class="screen" id="screen-report">
+  <h2>Report</h2>
+  <div style="text-align:center"><img src="cat-sitting.png" class="sitting-cat" alt="Cat hugging a leaf"></div>
+  <p class="small" id="reportMonth"></p>
+  <div class="card">
+    <p>Total Expense (live from saved entries)</p>
+    <p class="total"><span id="reportTotal">—</span> <span id="reportBase">CNY</span></p>
+    <p id="reportConverted" class="small">—</p>
+  </div>
+  <h3>By identity / project</h3>
+  <div id="reportProjects"></div>
+  <h3>By category</h3>
+  <div id="reportCategories"></div>
+  <div class="card" id="reportOutsourcing" style="display:none">
+    <p><b>🌿 Outsourcing · China → Canada</b></p>
+    <p id="reportOutText"></p>
+  </div>
+</section>
+
+
+<section class="screen" id="screen-me">
+  <h2>Me</h2>
+  <div class="card" style="text-align:center">
+
+    <div class="avatar-wrap"><img id="catAvatar" src="cat-avatar.png" class="cat-avatar-img" alt="Cat avatar" role="button" aria-label="Pet the cat"></div>
+    <p id="meDisplayName" style="font-size:24px;font-weight:bold;margin:4px">User_001</p>
+  </div>
+  <div class="card">
+    <button class="menu-row" data-me="profile">👤 <span>Profile</span> <span class="chev">›</span></button>
+    <button class="menu-row" data-me="currency">🔄 <span>Currency pair</span> <span class="small" id="meCurrencyPair">Base: CAD</span> <span class="chev">›</span></button>
+    <button class="menu-row" data-me="categories">📋 <span>Categories</span> <span class="chev">›</span></button>
+    <button class="menu-row" data-me="projects">🏷️ <span>Projects</span> <span class="chev">›</span></button>
+    <button class="menu-row" data-me="taxes">🧾 <span>My taxes</span> <span class="chev">›</span></button>
+    <button class="menu-row" data-me="trash">🗑️ <span>Recently deleted</span> <span class="chev">›</span></button>
+    <button class="menu-row" data-me="export">⬇️ <span>Export data</span> <span class="chev">›</span></button>
+    <button class="menu-row" data-me="sound">🔊 <span>Button sound</span> <span class="small" id="meSoundState">Sound: On</span> <span class="chev">›</span></button>
+    <button class="menu-row" data-me="notifications">🔔 <span>Notifications</span> <span class="chev">›</span></button>
+    <button class="menu-row" data-me="about">ℹ️ <span>About Bookzumi</span> <span class="chev">›</span></button>
+  </div>
+</section>
+
+<section class="screen" id="screen-me-profile">
+  <h2>👤 Profile</h2>
+  <div class="card">
+    <h3>🎨 Display name &amp; avatar</h3>
+    <div style="text-align:center"><img id="profileAvatarPreview" src="cat-avatar.png" style="width:96px;height:96px;object-fit:cover;margin:0" alt="Avatar preview"></div>
+    <label>Display name</label><input type="text" id="profileNameInput" maxlength="24" placeholder="User_001">
+    <div class="row" style="margin-top:8px"><button class="green" id="btnSaveProfileName">Save name</button></div>
+    <label>Avatar</label>
+    <div class="row" style="margin-top:6px">
+      <button class="ghost avatar-pick" data-avatar="cat-avatar.png"><img src="cat-avatar.png" style="width:48px;height:48px;object-fit:cover;margin:0" alt="Grey cat"></button>
+      <button class="ghost avatar-pick" data-avatar="cat-sitting.png"><img src="cat-sitting.png" style="width:48px;height:48px;object-fit:cover;margin:0" alt="Sitting cat"></button>
+      <button class="ghost avatar-pick" data-avatar="cat-sleeping.png"><img src="cat-sleeping.png" style="width:48px;height:48px;object-fit:cover;margin:0" alt="Sleeping cat"></button>
+      <button class="ghost" id="btnAvatarUpload">📷 Upload a photo</button>
+      <input type="file" id="avatarFile" accept="image/*" style="display:none">
+    </div>
+    <p class="small" id="profileStatus"></p>
+  </div>
+  <div class="card">
+    <h3>👤 Account</h3>
+    <p class="small" id="authStatus">Not logged in (guest mode — entries stay in this browser)</p>
+    <p class="small" id="verifyStatus" style="display:none"></p>
+    <div id="authForm">
+      <label>Email</label><input type="email" id="authEmail" placeholder="e.g. you@example.com" autocomplete="email">
+      <label>Password (at least 6 characters)</label><input type="password" id="authPassword" placeholder="At least 6 characters" autocomplete="current-password">
+      <button class="ghost" id="btnShowPw" style="margin-top:6px">👁 Show password</button>
+      <div class="row" style="margin-top:8px">
+        <button class="green" id="btnLogin">Login</button>
+        <button class="ghost" id="btnSignup">Sign up</button>
+      </div>
+      <button class="ghost" id="btnForgotPw" style="width:100%;margin-top:8px">Forgot password?</button>
+      <p class="small">First time? Tap “Sign up”, then use the same email + password to “Login”. Each account sees only its own entries.</p>
+    </div>
+    <button class="ghost" id="btnLogout" style="display:none;margin-top:8px">Logout</button>
+    <button class="ghost" id="btnResendVerify" style="display:none;margin-top:8px">Resend verification email</button>
+    <p class="small" id="authMsg"></p>
+  </div>
+  <button class="ghost me-back" style="width:100%;margin-top:10px">← Back to Me</button>
+</section>
+
+<section class="screen" id="screen-me-currency">
+  <h2>🔄 Currency pair</h2>
+  <div class="card">
+    <label>Base currency (changing it recalculates the whole page)</label>
+    <select id="baseCurrencyMe">
+      <option value="CNY">CNY</option>
+      <option value="CAD">CAD</option>
+      <option value="USD">USD</option>
+    </select>
+    <p class="small">Same setting as the dropdown on Home — change one and the other follows.</p>
+  </div>
+  <button class="ghost me-back" style="width:100%;margin-top:10px">← Back to Me</button>
+</section>
+
+<section class="screen" id="screen-me-categories">
+  <h2>📋 Categories</h2>
+  <div class="card">
+    <h3>📋 My categories</h3>
+    <p class="small">Add your own categories here, then pick one when you log an expense. Defaults: Grocery, Dining, Transport, Club supplies, Other.</p>
+    <div class="row">
+      <div><input type="text" id="categoryName" placeholder="e.g. Gifts / Rent" maxlength="20"></div>
+      <div><button class="green" id="btnAddCategory" style="width:100%">＋ Add category</button></div>
+    </div>
+    <p class="small" id="categoryAddStatus"></p>
+    <div id="categoryList"></div>
+  </div>
+  <button class="ghost me-back" style="width:100%;margin-top:10px">← Back to Me</button>
+</section>
+
+<section class="screen" id="screen-me-projects">
+  <h2>🏷️ Projects</h2>
+  <div class="card">
+    <h3>🏷️ My identities</h3>
+    <p class="small">Everyone has different roles: personal, club, work, family, school… Add one here, then pick it when you log an expense. It also adds a filter on Home and a split in Report. Defaults: Personal and Club.</p>
+    <div class="row">
+      <div><input type="text" id="projectName" placeholder="e.g. Work / Family" maxlength="20"></div>
+      <div><button class="green" id="btnAddProject" style="width:100%">＋ Add identity</button></div>
+    </div>
+    <p class="small" id="projectAddStatus"></p>
+    <div id="projectList"></div>
+  </div>
+  <button class="ghost me-back" style="width:100%;margin-top:10px">← Back to Me</button>
+</section>
+
+<section class="screen" id="screen-me-taxes">
+  <h2>🧾 My taxes</h2>
+  <div class="card">
+    <h3>🧾 My taxes</h3>
+    <p class="small">Default rates: CAD HST 13% / GBP VAT 20% / EUR MwSt 19% / CNY VAT 13% / USD 0% / JPY 10% / AUD GST 10% / HKD 0%. If your country isn't listed, add your own here — it overrides the default for that currency.</p>
+    <div class="row">
+      <div><label>Currency</label><input type="text" id="taxCurrency" placeholder="e.g. KRW" maxlength="3" style="text-transform:uppercase"></div>
+      <div><label>Tax rate %</label><input type="number" id="taxRatePct" step="0.01" min="0" max="100" placeholder="e.g. 10"></div>
+    </div>
+    <label>Tax name</label><input type="text" id="taxName" placeholder="e.g. VAT / GST">
+    <button class="green" id="btnAddTax" style="margin-top:8px">＋ Add my tax rate</button>
+    <p class="small" id="taxAddStatus"></p>
+    <div id="taxList"></div>
+  </div>
+  <button class="ghost me-back" style="width:100%;margin-top:10px">← Back to Me</button>
+</section>
+
+<section class="screen" id="screen-me-export">
+  <h2>⬇️ Export data</h2>
+  <div class="card">
+    <h3>⬇️ Export data</h3>
+    <button class="green" id="btnCsv">Export CSV</button>
+    <p class="small">Export entries as a CSV file — opens in Excel.</p>
+  </div>
+  <button class="ghost me-back" style="width:100%;margin-top:10px">← Back to Me</button>
+</section>
+
+<section class="screen" id="screen-me-notifications">
+  <h2>🔔 Notifications</h2>
+  <div class="card">
+    <p class="small">Notifications aren't available yet — this version doesn't send push or email notifications.</p>
+  </div>
+  <button class="ghost me-back" style="width:100%;margin-top:10px">← Back to Me</button>
+</section>
+
+<section class="screen" id="screen-me-about">
+  <h2>ℹ️ About Bookzumi</h2>
+  <div class="card">
+    <h3>ℹ️ About Bookzumi</h3>
+    <p class="small">AI multi-currency ledger for international students. Photo / voice recognition for amount, currency and category; the app fetches Frankfurter rates and does the math itself, and you confirm before saving. Tax is counted on the tax-included total, never twice. #BuildHybridAI 2026.</p>
+  </div>
+  <button class="ghost me-back" style="width:100%;margin-top:10px">← Back to Me</button>
+</section>
+
+<section class="screen" id="screen-trash">
+  <h2>Recently deleted <img src="plant-5.png" class="mini-plant" alt="Flower"></h2>
+  <p class="small">Deleted entries stay here 7 days. Tap “Restore” to add one back — after 7 days it's gone for goodmeow~</p>
+  <div id="trashList"></div>
+  <button class="ghost" id="btnBackMe" style="width:100%;margin-top:10px">← Back to Me</button>
+</section>
+
+<div id="walkCat" role="button" aria-label="Walking grey cat — tap it to open the grey cat helper"><span class="help-bubble" id="helpBubble">Click me for help</span><img id="walkCatImg" src="walk-1.png" alt="Walking grey cat" draggable="false"><span class="bubble" id="walkBubble">Meow~</span></div>
+<nav><div class="inner">
+  <button data-tab="home" class="on">🏠<br>Home</button>
+  <button data-tab="confirm">🧾<br>Confirm</button>
+  <button data-tab="report">📊<br>Report</button>
+  <button data-tab="me">🐱<br>Me</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+  <img id="saveCoin" src="coin-save.png" alt="Gold coin">
+  <div id="receiptViewer"><img id="receiptViewerImg" alt="Receipt"></div>
+<div class="card" id="chatPanel" style="display:none;position:fixed;left:16px;bottom:158px;z-index:60;width:min(92vw,360px);max-height:62vh;overflow:auto">
+  <div style="display:flex;align-items:center;gap:8px"><img src="cat-avatar.png" alt="Grey cat" style="width:48px;margin:0;border-radius:0"><h3 style="margin:0">Grey Cat Helper · meow~</h3></div>
+  <p class="small">I'm the grey cat, the best at using this app meow~ Ask me how to log an expense, change currency, how tax works, how to read the report, or what you spent the most on in a month. I'll always ask before deleting, and deleted entries can be restored within 7 days from Me → Recently deleted meow~</p>
+  <div id="chatLog" class="small" style="white-space:pre-wrap"></div>
+  <p class="small"><button class="ghost" data-ask="How do I change the target currency?" style="padding:4px 8px;margin:2px">How do I change the target currency?</button> <button class="ghost" data-ask="How many entries have I saved, and how much did I spend in total?" style="padding:4px 8px;margin:2px">How much did I spend in total?</button> <button class="ghost" data-ask="How is HST calculated?" style="padding:4px 8px;margin:2px">How is HST calculated?</button> <button class="ghost" data-ask="What did I spend the most on this month?" style="padding:4px 8px;margin:2px">What did I spend the most on this month?</button></p>
+  <input type="text" id="chatInput" placeholder="Ask the grey cat… e.g. How do I change the target currency?">
+  <button class="green" id="btnChatSend" style="width:100%;margin-top:8px">Send</button>
+  <p id="chatStatus" class="small"></p>
+</div>
+
+<script type="module">
+import { initializeApp } from "firebase/app";
+import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode } from "firebase/ai";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendEmailVerification, sendPasswordResetEmail } from "firebase/auth";
+import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, setDoc } from "firebase/firestore";
+
+
+
+
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY_HERE",
+  authDomain: "jak-fx-ledger.firebaseapp.com",
+  projectId: "jak-fx-ledger",
+  storageBucket: "jak-fx-ledger.firebasestorage.app",
+  messagingSenderId: "591728185153",
+  appId: "1:591728185153:web:9a1d6c2ed2b6621a26dbc0"
+};
+const app = initializeApp(firebaseConfig);
+
+
+const ai = getAI(app, { backend: new GoogleAIBackend() });
+const model = getGenerativeModel(ai, { mode: InferenceMode.PREFER_ON_DEVICE, inCloudParams: { model: "gemini-3.5-flash-lite" } });
+let deviceModelReady = false;
+async function ensureDeviceModel() {
+  if (deviceModelReady) return;
+  deviceModelReady = true;
+  try {
+    // Give the on-device model 8s max: on phones it can hang forever, and PREFER_ON_DEVICE
+    // falls back to cloud automatically when the device model isn't ready.
+    await Promise.race([
+      model.initializeDeviceModel((v) => { console.log("device model download:", Math.round(v * 100) + "%"); }),
+      new Promise((_, rej) => setTimeout(() => rej(new Error("device model timeout")), 8000))
+    ]);
+    console.log("device model ready (on-device)");
+  } catch (e) {
+    console.log("device model not available, using cloud:", e && e.message ? e.message : e);
+  }
+}
+
+const auth = getAuth(app);
+const db = getFirestore(app);
+function expensesCol() { return collection(db, "users", currentUid, "expenses"); }
+async function saveToFirestore(expense) {
+  const data = { merchant: expense.merchant, amount: expense.amount, currency: expense.currency, date: expense.date, category: expense.category, project: expense.project, note: expense.note || "", hstIncluded: expense.hstIncluded, source: expense.source, receiptThumb: expense.receiptThumb || null, rate: expense.rate || null, rateDate: expense.rateDate || null };
+  if (expense.id && typeof expense.id === "string" && expense.id.length > 10) {
+    await setDoc(doc(db, "users", currentUid, "expenses", expense.id), data);
+    return expense.id;
+  }
+  const ref = await addDoc(expensesCol(), data);
+  return ref.id;
+}
+async function loadFromFirestore() {
+  const snap = await getDocs(expensesCol());
+  return snap.docs.map(d => { const x = d.data(); return { id: d.id, merchant: x.merchant, amount: x.amount, currency: x.currency, date: x.date, category: x.category, project: x.project, note: x.note || "", hstIncluded: x.hstIncluded, source: x.source, receiptThumb: x.receiptThumb || null, rate: x.rate || null, rateDate: x.rateDate || null }; });
+}
+async function deleteFromFirestore(id) {
+  if (typeof id === "string" && id.length > 10) await deleteDoc(doc(db, "users", currentUid, "expenses", id));
+}
+function authErrorText(e) {
+  const c = (e && e.code) || "";
+  if (c === "auth/operation-not-allowed") return "Login isn't available right now — please try again later.";
+  if (c === "auth/email-already-in-use") return "This email is already registered — just tap Login.";
+  if (c === "auth/invalid-credential" || c === "auth/wrong-password" || c === "auth/user-not-found") return "Wrong email or password — try again.";
+  if (c === "auth/weak-password") return "Password is too short — at least 6 characters.";
+  if (c === "auth/invalid-email") return "That email doesn't look right — check it.";
+  if (c === "auth/too-many-requests") return "Too many tries — wait a bit and try again.";
+  return "Something went wrong — please try again.";
+}
+function showAuthState(user) {
+  const status = document.getElementById("authStatus");
+  const form = document.getElementById("authForm");
+  const logoutBtn = document.getElementById("btnLogout");
+  const verifyEl = document.getElementById("verifyStatus");
+  const resendBtn = document.getElementById("btnResendVerify");
+  if (user) {
+    status.textContent = "Logged in: " + user.email + "(you'll only see this account's entries)";
+    form.style.display = "none"; logoutBtn.style.display = "block";
+    if (!user.emailVerified) { verifyEl.style.display = "block"; verifyEl.textContent = "Email not verified yet — check your inbox for the verification email, then tap the link."; resendBtn.style.display = "block"; }
+    else { verifyEl.style.display = "none"; resendBtn.style.display = "none"; }
+  } else {
+    status.textContent = "Not logged in (guest mode — entries stay in this browser)";
+    form.style.display = "block"; logoutBtn.style.display = "none";
+    verifyEl.style.display = "none"; resendBtn.style.display = "none";
+  }
+}
+onAuthStateChanged(auth, async (user) => {
+  currentUid = user ? user.uid : null;
+  trash = loadTrash(); purgeTrash();
+  projects = loadProjects(); renderProjects();
+  categories = loadCategories(); renderCategories();
+  profile = loadProfile(); renderProfile();
+  showAuthState(user);
+  if (user) {
+    try {
+      const cloud = await loadFromFirestore();
+      if (cloud.length) { expenses = cloud; saveLocal(); }
+      else { expenses = loadExpenses(); }
+      try { const tsnap = await getDocs(collection(db, "users", user.uid, "trash")); const cloudTrash = tsnap.docs.map(d => { const x = d.data(); return Object.assign({}, x, { id: d.id }); }); if (cloudTrash.length) { trash = cloudTrash; saveTrash(); } } catch (e2) {}
+      document.getElementById("fbStatus").textContent = "Cloud sync is on — your entries are saved and visible on any device.";
+    } catch (e) {
+      expenses = loadExpenses();
+      document.getElementById("fbStatus").textContent = "Cloud sync is off — your entries are saved in this browser only.";
+    }
+  } else {
+    expenses = loadExpenses();
+    document.getElementById("fbStatus").textContent = "Guest mode: entries stay in this browser only — log in to save them to the cloud.";
+  }
+  renderHome(); renderReport();
+});
+document.getElementById("btnLogin").addEventListener("click", async () => {
+  const email = document.getElementById("authEmail").value.trim();
+  const pw = document.getElementById("authPassword").value.trim();
+  document.getElementById("authMsg").textContent = "Logging in…";
+  try { await signInWithEmailAndPassword(auth, email, pw); document.getElementById("authMsg").textContent = "Logged in ✓"; }
+  catch (e) { document.getElementById("authMsg").textContent = authErrorText(e); }
+});
+document.getElementById("btnSignup").addEventListener("click", async () => {
+  const email = document.getElementById("authEmail").value.trim();
+  const pw = document.getElementById("authPassword").value.trim();
+  document.getElementById("authMsg").textContent = "Signing up…";
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, pw);
+    try { await sendEmailVerification(cred.user); document.getElementById("authMsg").textContent = "Signed up ✓ — a verification email was sent to " + email + ". Check your inbox (and spam), then tap the link."; }
+    catch (e2) { document.getElementById("authMsg").textContent = "Signed up ✓, but the verification email could not be sent (" + (e2.message || e2) + "). You can resend it from Profile."; }
+  }
+  catch (e) { document.getElementById("authMsg").textContent = authErrorText(e); }
+});
+document.getElementById("btnShowPw").addEventListener("click", () => {
+  const inp = document.getElementById("authPassword");
+  const show = inp.type === "password";
+  inp.type = show ? "text" : "password";
+  document.getElementById("btnShowPw").textContent = show ? "🙈 Hide password" : "👁 Show password";
+});
+document.getElementById("btnForgotPw").addEventListener("click", async () => {
+  const email = document.getElementById("authEmail").value.trim();
+  if (!email) { document.getElementById("authMsg").textContent = "Type your email above first, then tap Forgot password."; return; }
+  document.getElementById("authMsg").textContent = "Sending reset email…";
+  try { await sendPasswordResetEmail(auth, email); document.getElementById("authMsg").textContent = "Reset email sent to " + email + " — check your inbox (and spam) and follow the link to set a new password."; }
+  catch (e) { document.getElementById("authMsg").textContent = authErrorText(e); }
+});
+document.getElementById("btnResendVerify").addEventListener("click", async () => {
+  const u = auth.currentUser;
+  if (!u) return;
+  try { await sendEmailVerification(u); document.getElementById("authMsg").textContent = "Verification email re-sent to " + u.email + "."; }
+  catch (e) { document.getElementById("authMsg").textContent = authErrorText(e); }
+});
+document.getElementById("btnLogout").addEventListener("click", async () => {
+  await signOut(auth);
+  document.getElementById("authMsg").textContent = "Logged out — back to guest mode.";
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+function todayIso() { return new Date().toISOString().slice(0, 10); }
+function fmt(n) { return Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function toast(text) { const t = document.getElementById("toast"); t.textContent = text; t.style.display = "block"; applyLang(); setTimeout(() => t.style.display = "none", 2400); }
+let soundOn = localStorage.getItem("snapledger-sound-v2") !== "off";
+let audioCtx = null;
+const clickAudio = new Audio("button-click.wav");
+function playPop() {
+  if (recording || startingMic) return; // a sound now would cut the iPhone mic off mid-recording
+  if (!soundOn) return;
+  try { clickAudio.currentTime = 0; clickAudio.play().catch(() => {}); } catch (e) {  }
+}
+const coinsAudio = new Audio("coins.mp3");
+function playCoins() {
+  if (recording || startingMic) return;
+  if (!soundOn) return;
+  try { coinsAudio.currentTime = 0; coinsAudio.play().catch(() => {}); } catch (e) {  }
+}
+
+const meowAudio1 = new Audio("meow.wav");
+const meowAudio2 = new Audio("meow2.wav");
+function synthMeow() {
+  // Fallback: if the real meow files are missing (e.g. only index.html was deployed),
+  // fall back to the original synthesized meow so the cat is never silent.
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audioCtx = audioCtx || new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const t = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(650, t);
+    osc.frequency.exponentialRampToValueAtTime(980, t + 0.18);
+    osc.frequency.exponentialRampToValueAtTime(420, t + 0.5);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.14, t + 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+    osc.connect(gain); gain.connect(audioCtx.destination); osc.start(t); osc.stop(t + 0.6);
+  } catch (e) {  }
+}
+function meow() {
+  if (recording || startingMic) return;
+  if (!soundOn) return;
+  try {
+    const a = Math.random() < 0.5 ? meowAudio1 : meowAudio2; // Random pick on tap: 50% tiny-meow, 50% orlock
+    a.currentTime = 0;
+    const pr = a.play();
+    if (pr && pr.catch) pr.catch(() => synthMeow());
+  } catch (e) { synthMeow(); }
+}
+document.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { if (b.id === "btnMic") return; playPop(); }));
+
+
+
+const STORE_KEY = "snapledger-expenses-v2";
+const BASE_KEY = "snapledger-base-v2";
+function storeKeyFor(uid) { return uid ? STORE_KEY + "-" + uid : STORE_KEY + "-guest"; }
+let currentUid = null;
+function loadExpenses() {
+  try {
+    const raw = localStorage.getItem(storeKeyFor(currentUid));
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+
+  return [
+    { id: 1, merchant: "Walmart", amount: 45.20, currency: "CAD", date: "2026-11-17", category: "Grocery", project: "Personal", note: "Weekly grocery", hstIncluded: true, source: "photo" },
+    { id: 2, merchant: "Lunch", amount: 21.46, currency: "CAD", date: "2026-11-17", category: "Dining", project: "Personal", note: "", hstIncluded: false, source: "speech" },
+    { id: 3, merchant: "Birthday", amount: 22.60, currency: "CAD", date: "2026-11-16", category: "Other", project: "Personal", note: "", hstIncluded: false, source: "manual" },
+    { id: 4, merchant: "Outsourcing", amount: 486, currency: "CNY", date: "2026-11-15", category: "Club supplies", project: "Club", note: "China → Canada", hstIncluded: false, source: "manual" },
+  ];
+}
+let expenses = loadExpenses();
+function saveLocal() { localStorage.setItem(storeKeyFor(currentUid), JSON.stringify(expenses)); }
+const TRASH_KEY = "snapledger-trash-v2";
+function trashKeyFor(uid) { return uid ? TRASH_KEY + "-" + uid : TRASH_KEY + "-guest"; }
+function loadTrash() {
+  try { const raw = localStorage.getItem(trashKeyFor(currentUid)); if (raw) return JSON.parse(raw); } catch (e) {}
+  return [];
+}
+let trash = loadTrash();
+function saveTrash() { localStorage.setItem(trashKeyFor(currentUid), JSON.stringify(trash)); }
+const PROJECT_KEY = "snapledger-projects-v2";
+function projectKeyFor(uid) { return uid ? PROJECT_KEY + "-" + uid : PROJECT_KEY + "-guest"; }
+function loadProjects() {
+  try { const raw = localStorage.getItem(projectKeyFor(currentUid)); if (raw) { const arr = JSON.parse(raw); if (Array.isArray(arr) && arr.length) return arr; } } catch (e) {}
+  return ["Personal", "Club"];
+}
+let projects = loadProjects();
+function saveProjects() { localStorage.setItem(projectKeyFor(currentUid), JSON.stringify(projects)); }
+function renderProjects() {
+  const tabs = document.getElementById("filterTabs");
+  tabs.innerHTML = "";
+  const allBtn = document.createElement("button");
+  allBtn.dataset.filter = "All"; allBtn.textContent = "All";
+  allBtn.className = filter === "All" ? "on" : "off";
+  tabs.appendChild(allBtn);
+  projects.forEach(name => {
+    const b = document.createElement("button");
+    b.dataset.filter = name; b.textContent = name;
+    b.className = filter === name ? "on" : "off";
+    tabs.appendChild(b);
+  });
+  tabs.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    filter = b.dataset.filter;
+    tabs.querySelectorAll("button").forEach(x => { x.classList.toggle("on", x === b); x.classList.toggle("off", x !== b); });
+    renderHome();
+  }));
+  ["mProject", "dProject"].forEach(id => {
+    const sel = document.getElementById(id);
+    const cur = sel.value || "Personal";
+    sel.innerHTML = "";
+    projects.forEach(name => {
+      const o = document.createElement("option");
+      o.value = name; o.textContent = name;
+      sel.appendChild(o);
+    });
+    sel.value = projects.includes(cur) ? cur : "Personal";
+  });
+  const listEl = document.getElementById("projectList");
+  if (listEl) {
+    listEl.innerHTML = "";
+    projects.forEach(name => {
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin:6px 0";
+      row.innerHTML = "<span>" + escapeHtml(name) + "</span>";
+      const del = document.createElement("button");
+      del.className = "ghost"; del.textContent = "Delete ✕";
+      del.addEventListener("click", () => {
+        if (projects.length <= 1) { document.getElementById("projectAddStatus").textContent = "Keep at least one identity."; return; }
+        projects = projects.filter(x => x !== name); saveProjects();
+        if (filter === name) filter = "All";
+        renderProjects(); renderHome(); renderReport();
+        document.getElementById("projectAddStatus").textContent = "Deleted: " + name + "(Entries logged under it are still there, under All on Home.)";
+      });
+      row.appendChild(del);
+      listEl.appendChild(row);
+    });
+  }
+  applyLang();
+}
+const CATEGORY_KEY = "snapledger-categories-v2";
+const DEFAULT_CATEGORIES = ["Grocery", "Dining", "Transport", "Club supplies", "Other"];
+function categoryKeyFor(uid) { return uid ? CATEGORY_KEY + "-" + uid : CATEGORY_KEY + "-guest"; }
+function loadCategories() {
+  try { const raw = localStorage.getItem(categoryKeyFor(currentUid)); if (raw) { const arr = JSON.parse(raw); if (Array.isArray(arr) && arr.length) return arr; } } catch (e) {}
+  return DEFAULT_CATEGORIES.slice();
+}
+let categories = loadCategories();
+function saveCategories() { localStorage.setItem(categoryKeyFor(currentUid), JSON.stringify(categories)); }
+function renderCategories() {
+  ["mCategory", "dCategory"].forEach(id => {
+    const sel = document.getElementById(id);
+    const cur = sel.value || "Other";
+    sel.innerHTML = "";
+    categories.forEach(name => {
+      const o = document.createElement("option");
+      o.value = name; o.textContent = name;
+      sel.appendChild(o);
+    });
+    sel.value = categories.includes(cur) ? cur : "Other";
+  });
+  const listEl = document.getElementById("categoryList");
+  if (listEl) {
+    listEl.innerHTML = "";
+    categories.forEach(name => {
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin:6px 0";
+      row.innerHTML = "<span>" + escapeHtml(name) + "</span>";
+      const del = document.createElement("button");
+      del.className = "ghost"; del.textContent = "Delete ✕";
+      del.addEventListener("click", () => {
+        if (categories.length <= 1) { document.getElementById("categoryAddStatus").textContent = "Keep at least one category."; return; }
+        categories = categories.filter(x => x !== name); saveCategories();
+        renderCategories(); renderHome(); renderReport();
+        document.getElementById("categoryAddStatus").textContent = "Deleted: " + name + " (Entries logged under it are still there, in Report.)";
+      });
+      row.appendChild(del);
+      listEl.appendChild(row);
+    });
+  }
+  applyLang();
+}
+const PROFILE_KEY = "snapledger-profile-v2";
+function profileKeyFor(uid) { return uid ? PROFILE_KEY + "-" + uid : PROFILE_KEY + "-guest"; }
+function loadProfile() {
+  try { const raw = localStorage.getItem(profileKeyFor(currentUid)); if (raw) { const p = JSON.parse(raw); if (p && typeof p === "object") return { name: (typeof p.name === "string" && p.name.trim()) ? p.name.trim().slice(0, 24) : "User_001", avatar: (typeof p.avatar === "string" && p.avatar) ? p.avatar : "cat-avatar.png" }; } } catch (e) {}
+  return { name: "User_001", avatar: "cat-avatar.png" };
+}
+let profile = loadProfile();
+function saveProfile() { try { localStorage.setItem(profileKeyFor(currentUid), JSON.stringify(profile)); } catch (e) {} }
+function renderProfile() {
+  const nameEl = document.getElementById("meDisplayName"); if (nameEl) nameEl.textContent = profile.name || "User_001";
+  const av = document.getElementById("catAvatar"); if (av) { av.src = profile.avatar || "cat-avatar.png"; av.classList.toggle("no-blink", (profile.avatar || "cat-avatar.png") !== "cat-avatar.png"); }
+  const prev = document.getElementById("profileAvatarPreview"); if (prev) prev.src = profile.avatar || "cat-avatar.png";
+  const inp = document.getElementById("profileNameInput"); if (inp && document.activeElement !== inp) inp.value = profile.name || "";
+  document.querySelectorAll(".avatar-pick").forEach(b => b.classList.toggle("on", b.dataset.avatar === (profile.avatar || "cat-avatar.png")));
+}
+function purgeTrash() {
+  const now = Date.now(), sevenDays = 7 * 24 * 3600 * 1000;
+  const kept = trash.filter(t => now - (t.deletedAt || 0) < sevenDays);
+  if (kept.length !== trash.length) { trash = kept; saveTrash(); }
+}
+async function softDeleteExpense(e) {
+  const item = Object.assign({}, e, { deletedAt: Date.now() });
+  trash = trash.filter(t => String(t.id) !== String(e.id));
+  trash.unshift(item); saveTrash();
+  expenses = expenses.filter(x => x.id !== e.id); saveLocal();
+  if (currentUid) {
+    try {
+      if (typeof e.id === "string" && e.id.length > 10) {
+        await setDoc(doc(db, "users", currentUid, "trash", e.id), Object.assign({}, item, { id: e.id }));
+        await deleteDoc(doc(db, "users", currentUid, "expenses", e.id));
+      } else {
+        await addDoc(collection(db, "users", currentUid, "trash"), item);
+        await deleteDoc(doc(db, "users", currentUid, "expenses", e.id));
+      }
+    } catch (err) { toast("Moved to trash locally, cloud didn't sync: " + (err.code || err.message)); }
+  }
+  renderHome(); renderReport();
+  toast("Moved to trash 🗑️ Restore within 7 days in Me → Recently deleted");
+}
+async function restoreExpense(item) {
+  const e = Object.assign({}, item); delete e.deletedAt;
+  trash = trash.filter(t => String(t.id) !== String(item.id)); saveTrash();
+  expenses.unshift(e); saveLocal();
+  if (currentUid) {
+    try {
+      if (typeof e.id === "string" && e.id.length > 10) {
+        await setDoc(doc(db, "users", currentUid, "expenses", e.id), e);
+        await deleteDoc(doc(db, "users", currentUid, "trash", e.id));
+      } else {
+        await addDoc(collection(db, "users", currentUid, "expenses"), e);
+      }
+    } catch (err) { toast("Restored locally, cloud didn't sync: " + (err.code || err.message)); }
+  }
+  renderHome(); renderReport(); renderTrash();
+  toast("Restored ✓  " + e.merchant);
+}
+function renderTrash() {
+  purgeTrash();
+  const el = document.getElementById("trashList");
+  if (!el) return;
+  if (!trash.length) { el.innerHTML = '<div class="card" style="text-align:center">Trash is empty 🐾<br><span class="small">Deleted entries stay here 7 days, then are cleared automatically.</span></div>'; return; }
+  el.innerHTML = "";
+  trash.forEach(t => {
+    const daysLeft = Math.max(0, 7 - Math.floor((Date.now() - (t.deletedAt || 0)) / (24 * 3600 * 1000)));
+    const div = document.createElement("div");
+    div.className = "card item";
+    div.innerHTML = '<span style="font-size:28px">🗑️</span><span class="main"><b>' + escapeHtml(t.merchant) + '</b><br><span class="small">' + t.date + " · " + t.currency + " " + fmt(t.amount) + " · " + daysLeft + tr(" days left") + "</span></span>";
+    const btn = document.createElement("button");
+    btn.className = "green"; btn.textContent = "Restore";
+    btn.addEventListener("click", async () => { await restoreExpense(t); });
+    div.appendChild(btn);
+    el.appendChild(div);
+  });
+  applyLang();
+}
+let baseCurrency = localStorage.getItem(BASE_KEY) || "CNY";
+let filter = "All";
+let draft = null;
+let draftRate = null;
+let draftDate = null;
+
+
+
+
+let rates = null;
+let extraRates = {};
+function fallbackRates(base) {
+
+  const perCad = { CAD: 1, CNY: 4.65, USD: 0.73 };
+  const r = {};
+  ["CAD", "CNY", "USD"].forEach(c => { r[c] = perCad[c] / perCad[base]; });
+  return { base: base, date: null, rates: r, fallback: true };
+}
+async function fetchRates() {
+  try {
+    const res = await fetch("https://api.frankfurter.dev/v1/latest?from=" + baseCurrency + "&to=CAD,CNY,USD");
+    const data = await res.json();
+    if (!data.rates) throw new Error("no rates");
+    rates = { base: baseCurrency, date: data.date, rates: data.rates, fallback: false };
+  } catch (e) {
+    rates = fallbackRates(baseCurrency);
+  }
+  updateRateCaption();
+}
+function convert(amount, from, to) {
+  if (from === to) return amount;
+  if (!rates) return amount;
+
+  if (from !== rates.base && extraRates[from + "->" + rates.base]) {
+    const inBase = amount * extraRates[from + "->" + rates.base];
+    if (to === rates.base) return inBase;
+    return inBase * (rates.rates[to] || 1);
+  }
+  const inBase = amount / (rates.rates[from] || 1);
+  return inBase * (rates.rates[to] || 1);
+}
+async function ensureRate(from) {
+
+  if (!from || from === baseCurrency || !rates) return;
+  if (rates.rates[from]) return;
+  if (extraRates[from + "->" + baseCurrency]) return;
+  try {
+    const r = await fetchRateOne(from, baseCurrency);
+    extraRates[from + "->" + baseCurrency] = r.rate;
+    renderHome(); renderReport();
+  } catch (e) {  }
+}
+async function fetchRateOne(from, to) {
+
+  const res = await fetch("https://api.frankfurter.dev/v1/latest?from=" + from + "&to=" + to);
+  const data = await res.json();
+  if (!data.rates || data.rates[to] === undefined) throw new Error("no rate for " + from + " to " + to);
+  return { rate: data.rates[to], date: data.date };
+}
+const TAX_KEY = "snapledger-custom-taxes-v2";
+let customTaxes = [];
+try { customTaxes = JSON.parse(localStorage.getItem(TAX_KEY) || "[]"); } catch (e) { customTaxes = []; }
+function saveCustomTaxes() { localStorage.setItem(TAX_KEY, JSON.stringify(customTaxes)); }
+function renderCustomTaxes() {
+  const el = document.getElementById("taxList");
+  if (!el) return;
+  if (!customTaxes.length) { el.innerHTML = '<p class="small">No custom tax rates yet.</p>'; return; }
+  el.innerHTML = customTaxes.map((x, i) => '<p class="small">' + x.currency + ' · ' + (x.name || "Tax") + ' ' + (x.rate * 100) + '% <button class="ghost" data-deltax="' + i + '" style="padding:2px 8px">Delete</button></p>').join("");
+  el.querySelectorAll("[data-deltax]").forEach(b => b.addEventListener("click", () => {
+    customTaxes.splice(Number(b.dataset.deltax), 1);
+    saveCustomTaxes(); renderCustomTaxes();
+  }));
+  applyLang();
+}
+function taxInfo(currency) {
+  const custom = customTaxes.find(x => x.currency === currency);
+  if (custom) return { rate: custom.rate, name: custom.name || "Custom tax" };
+  if (currency === "GBP") return { rate: 0.20, name: "VAT" };
+  if (currency === "EUR") return { rate: 0.19, name: "MwSt" };
+  if (currency === "CAD") return { rate: 0.13, name: "HST" };
+  if (currency === "CNY") return { rate: 0.13, name: "VAT" };
+  if (currency === "USD") return { rate: 0, name: "Tax" };
+  if (currency === "JPY") return { rate: 0.10, name: "Tax" };
+  if (currency === "AUD") return { rate: 0.10, name: "GST" };
+  if (currency === "HKD") return { rate: 0, name: "Tax" };
+  return { rate: 0.13, name: "Tax" };
+}
+function displayCurrency(base) { return base === "CNY" ? "CAD" : "CNY"; }
+function updateRateCaption() {
+  const el = document.getElementById("rateCaption");
+  if (!rates) { el.textContent = "Loading rate…"; return; }
+  const disp = displayCurrency(rates.base);
+  el.textContent = rates.fallback
+    ? "Fallback rate · 1 " + rates.base + " ≈ " + rates.rates[disp].toFixed(2) + " " + disp
+    : "Latest rate (" + rates.date + ") · 1 " + rates.base + " ≈ " + rates.rates[disp].toFixed(2) + " " + disp + " · Frankfurter";
+}
+
+
+function showTab(name) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById("screen-" + name).classList.add("active");
+  const navName = name.startsWith("me-") ? "me" : name;
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === navName));
+  if (name === "report") renderReport();
+  if (name === "home") renderHome();
+  if (name === "trash") renderTrash();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+document.querySelectorAll(".menu-row").forEach(b => b.addEventListener("click", () => {
+  const t = b.dataset.me;
+  if (t === "trash") { showTab("trash"); return; }
+  if (t === "sound") { soundOn = !soundOn; localStorage.setItem("snapledger-sound-v2", soundOn ? "on" : "off"); updateSoundBtn(); return; }
+  showTab("me-" + t);
+}));
+document.querySelectorAll(".me-back").forEach(b => b.addEventListener("click", () => showTab("me")));
+document.getElementById("btnBackMe").addEventListener("click", () => showTab("me"));
+
+
+function setBaseCurrency(c) {
+  baseCurrency = c;
+  localStorage.setItem(BASE_KEY, c);
+  document.getElementById("baseCurrencyTop").value = c;
+  document.getElementById("baseCurrencyMe").value = c;
+  updateMeMenu();
+  fetchRates().then(() => { renderHome(); renderReport(); updateConfirm(); });
+}
+document.getElementById("baseCurrencyTop").addEventListener("change", e => setBaseCurrency(e.target.value));
+document.getElementById("baseCurrencyMe").addEventListener("change", e => setBaseCurrency(e.target.value));
+
+
+function totalInBase(list) {
+  let sum = 0;
+  list.forEach(e => { ensureRate(e.currency); sum += convert(e.amount, e.currency, baseCurrency); });
+  return sum;
+}
+function showReceipt(src) {
+  document.getElementById("receiptViewerImg").src = src;
+  document.getElementById("receiptViewer").classList.add("show");
+}
+document.getElementById("receiptViewer").addEventListener("click", () => {
+  document.getElementById("receiptViewer").classList.remove("show");
+});
+document.getElementById("confirmReceipt").addEventListener("click", () => {
+  if (draft && draft.receiptThumb) showReceipt(draft.receiptThumb);
+});
+const I18N = {
+ "Mew mew~": "咪呜咪呜~",
+ "Meow meow meow~": "咪咪咪~",
+ "Mew~": "咪呜~",
+ "Meow~": "咪~",
+ "meow~": "喵~",
+ "Grey Cat Helper · ": "灰猫助手 · ",
+ "Ask the grey cat… e.g. How do I change the target currency?": "问灰猫吧… 比如：怎么改目标货币？",
+ "How many entries have I saved, and how much did I spend in total?": "我一共存了多少笔，一共花了多少？",
+ "How much did I spend in total?": "我一共花了多少？",
+ "How is HST calculated?": "HST 怎么算？",
+ "How do I change the target currency?": "怎么改目标货币？",
+ "Send": "发送 Send",
+ "Bookzumi · Photo + Voice + Manual entry": "Bookzumi · 拍照 + 语音 + 手动记账",
+ "Photo + Voice + Manual, confirm before saving": "拍照 + 语音 + 手动，确认后再保存",
+ "Vine divider": "藤条分隔线",
+ "This month · Total": "本月支出 · Total",
+ "Target currency (pick the one to convert into):": "目标货币（你想转成哪个币，只选这个）：",
+ "You don't need to pick the receipt's currency — AI detects it.": "收据原来是什么币不用选，AI 自动识别。",
+ "Loading rate…": "汇率加载中…",
+ "All": "All 全部",
+ "＋ Add identity": "＋ 增加身份",
+ "Little garden · the sleeping cat is on guard 🐾": "小花园 · 睡觉的猫在看家 🐾",
+ "Sleeping cat": "睡觉的猫",
+ "Plant": "绿植",
+ "Clover": "四叶草",
+ "Potted plant": "盆栽",
+ "Flower": "小花",
+ "📷 Photo entry": "📷 拍照记账",
+ "🎙️ Voice entry": "🎙️ 语音记账",
+ "✏️ Manual entry": "✏️ 手动记账",
+ "Pick a receipt photo:": "选一张收据照片：",
+ "Cat photo frame": "猫咪相框",
+ "Receipt preview": "收据预览",
+ "Read this receipt": "识别这张收据",
+ "Not read yet — pick a photo first.": "还没识别，先选一张照片。",
+ "Photo picked: ": "已选照片：",
+ "Pick a receipt photo first.": "先选一张收据照片。",
+ "Reading… give it a few seconds. A 500 means Gemini is busy — try again in a minute.": "识别中…请等几秒，如果报 500 就是 Gemini 忙，等 1 分钟再试。",
+ "Photo result — check it, then save.": "拍照识别结果，检查一下再保存。",
+ "Error: ": "出错了：",
+ "Tap the tile and speak, e.g. “I spent 21.46 CAD on lunch today.” If your browser can't use the mic, type below instead.": "点麦克风说话，比如 “今天午饭花了 21.46 加币”。如果浏览器不支持麦克风，直接在下面打字也行。",
+ "Not listening": "没在听",
+ "Language I speak:": "我说的语言 / Language:",
+ "Chinese": "中文 Chinese",
+ "Or type it:": "或者直接打字：",
+ "e.g. lunch 15 dollars": "例如：lunch 15 dollars / 今天午饭花了 21.46 加币",
+ "Read this sentence": "用这句话识别",
+ "Playback (tap play to check it's your voice):": "录音回放（点播放，听听录到的是不是你的声音）：",
+ "This browser can't record audio — type it below instead.": "这个浏览器不支持录音，直接在下面打字吧。",
+ "Recorded — Gemini is listening…": "录好了，正在让 Gemini 听…",
+ "Recording size: ": "录音大小：",
+ ", Gemini is listening…": "，正在让 Gemini 听…",
+ "Recording too small (": "录音太小了（",
+ "” — check if it's right. If yes, tap “Read this sentence” below; if not, fix it in the box.": "” — 先看准不准，对就点下面“用这句话识别”，错就直接在框里改。",
+ "No entry yet. Check the exact words in the box above — when they're right, tap “Read this sentence”.": "还没生成账单。先检查上面框里的原话，准了再点“用这句话识别”。",
+ "Couldn't hear it — try again, or type it. (": "没听清，再试一次，或者直接打字。(",
+ "Recording… 0s — wait 1 second, then speak clearly. Tap the tile again when you are done.": "正在录… 0 秒，等 1 秒再说清楚，说完再点一下小方块。",
+ "Mic isn't on: tap Allow, or turn it on in settings, then try again.": "麦克风没打开：点允许，或者去设置里开一下，再试一次。",
+ "Speak first, or type a sentence above, e.g. lunch 15 dollars.": "先说话，或者在上面打一句话，例如 lunch 15 dollars。",
+ "Reading…": "识别中…",
+ "” — check it, then save.": "” — 检查一下再保存。",
+ "Gemini didn't answer — used the local parser as a fallback. Check it, then save.": "Gemini 没回，用本地解析兜底的，检查一下再保存。",
+ "No amount found — try manual entry: ": "没找到金额，试试手动记账：",
+ "Heard: “": "听到的是：“",
+ "Write the merchant name first, e.g. Walmart.": "先写商家名，例如 Walmart。",
+ "Typed by hand — check it, then save.": "手动输入的，检查一下再保存。",
+ "Confirm Expense": "Confirm Expense · 确认这笔账",
+ "Check before saving — fix anything here. Receipts show the tax-included total, so tax is never added twice.": "保存前检查一遍，改错了就在这里改。收据是含税总价，税不会重复加。",
+ "Snapshot Rate": "Snapshot Rate · 快照汇率",
+ "e.g. GBP / EUR / KRW, or type your own": "如 GBP / EUR / KRW，自己打也行",
+ "Merchant": "商家 Merchant",
+ "Amount": "金额 Amount",
+ "Currency": "货币 Currency",
+ "Category": "分类 Category",
+ "Grocery": "Grocery 购物",
+ "Dining": "Dining 吃饭",
+ "Transport": "Transport 交通",
+ "Club supplies": "Club supplies 社团用品",
+ "Other": "Other 其他",
+ "Project": "项目 Project",
+ "Personal": "Personal 个人",
+ "Club": "Club 社团",
+ "Date": "日期 Date",
+ "Note": "备注 Note",
+ "e.g. Weekly grocery": "例如 Weekly grocery",
+ "Tax (auto by currency: CAD HST 13% / GBP VAT 20% / EUR MwSt 19% / USD 0%)": "税 Tax（按货币自动算：CAD HST 13% / GBP VAT 20% / EUR MwSt 19% / USD 0%）",
+ "Tax-included total (receipt default, tax already in the total)": "含税总价（收据默认，税已含在总价里）",
+ "Pre-tax price (tax is added on top)": "Pre-tax 税前价（+税才是总价）",
+ "No tax": "No tax 不含税",
+ "Custom tax rate % (optional)": "自定义税率 %（可选）",
+ "Leave empty for the default rate, e.g. 20": "不填就用默认税率，例如 20",
+ "Don't know this country's tax? Leave it empty for the default, or fill in your own rate. To save a country's tax for good, add it once in Me → My taxes.": "不知道这个国家税是多少？不填就用默认的；填了就按你填的算。想长期保存一个国家的税，去 Me → 我的税率里加一次，以后这个币种都按它算。",
+ "← Back": "← 返回",
+ "💾 Save": "💾 保存 Save",
+ "Editing a saved entry — saving will overwrite it.": "正在改一笔已保存的账，保存后会覆盖它。",
+ "Currency not recognized — type one below (e.g. GBP / KRW) and the rate loads automatically.": "货币没认出来，你自己在下面填一个币种（比如 GBP / KRW），填完自动查汇率。",
+ "Fill in a currency above first — the rate loads automatically.": "先在上面填一个币种，填完自动查汇率。",
+ "(rate 1": "（汇率 1",
+ "breakdown: pre-tax": "breakdown：税前",
+ "(tax-included total, tax never added twice)": "（含税总价，不重复加税）",
+ "No tax / tax-free, tax-included total =": "不含税 / 免税，含税总价 =",
+ "Pre-tax": "税前",
+ "= total": "= 总价",
+ "Rate date": "汇率日期",
+ "Fallback rate (used when Frankfurter is unreachable)": "备用汇率（Frankfurter 暂时连不上时用）",
+ "No rate for this currency — try another one, or check the spelling.": "这个币种查不到汇率，换一个币种试试，或者检查一下是不是打错了。",
+ "No draft yet — log one by photo, voice, or manual entry.": "没有草稿，先拍照 / 语音 / 手动记一笔。",
+ "Write the merchant name first.": "先写商家名。",
+ "Amount must be greater than 0.": "金额要大于 0。",
+ "(browser only)": "（只存在浏览器里）",
+ "(local + cloud ✓, cloud id: ": "（本地 + 云端 ✓，云端 id：",
+ "(browser only, cloud didn't save: ": "（只存在浏览器里，云端没存上：",
+ "Saved ✓": "已保存 Saved ✓",
+ "Go to Confirm →": "去确认 →",
+ "Report": "Report · 报表",
+ "Cat hugging a leaf": "抱着叶子的猫",
+ "Total Expense (live from saved entries)": "总支出 Total Expense（由已保存账单实时算出）",
+ "By identity / project": "按身份 By identity / project",
+ "By category": "按分类 By category",
+ "No entries yet.": "还没有账单。",
+ "Me": "Me · 我的",
+ "👤 Account": "👤 账户 Account",
+ "🎨 Display name & avatar": "🎨 显示名字和头像",
+ "Display name": "显示名字",
+ "Save name": "保存名字",
+ "Avatar": "头像",
+ "📷 Upload a photo": "📷 上传照片",
+ "Saved ✓": "已保存 ✓",
+ "That photo didn't work — try another one.": "这张照片不行，换一张试试。",
+ "Email": "邮箱 Email",
+ "e.g. you@example.com": "例如 you@example.com",
+ "Password (at least 6 characters)": "密码 Password（至少 6 位）",
+ "At least 6 characters": "至少 6 位",
+ "Login": "登录 Login",
+ "Sign up": "注册 Sign up",
+ "First time? Tap “Sign up”, then use the same email + password to “Login”. Each account sees only its own entries.": "第一次用点 “注册”，以后用同一个邮箱 + 密码点 “登录”。不同账号看到的账是不一样的，换账号就换一批账。",
+ "Logout": "登出 Logout",
+ "Cat avatar": "猫猫头像",
+ "Base currency (changing it recalculates the whole page)": "目标货币 / 本位币 Base currency（换了就全页重算）",
+ "Same setting as the dropdown on Home — change one and the other follows.": "和首页那个下拉框是同一个设置，改一个，另一个也跟着变。",
+ "🏷️ My identities": "🏷️ 我的身份 My identities",
+ "Everyone has different roles: personal, club, work, family, school… Add one here, then pick it when you log an expense. It also adds a filter on Home and a split in Report. Defaults: Personal and Club.": "每个人身份不一样：个人、社团、打工、家庭、学校…… 在这里加一个身份，记账的时候就能选它，首页上面也会多一个筛选按钮，报表里也会按它分开算。默认只有 Personal 个人和 Club 社团。",
+ "e.g. Work / Family": "比如 Work 打工 / Family 家庭",
+ "🧾 My taxes": "🧾 我的税率 My taxes",
+ "Default rates: CAD HST 13% / GBP VAT 20% / EUR MwSt 19% / CNY VAT 13% / USD 0% / JPY 10% / AUD GST 10% / HKD 0%. If your country isn't listed, add your own here — it overrides the default for that currency.": "默认税率：CAD HST 13% / GBP VAT 20% / EUR MwSt 19% / CNY VAT 13% / USD 0% / JPY 10% / AUD GST 10% / HKD 0%。如果你的国家不在上面，在这里自己加一个，以后这个币种都按你加的算，加的会覆盖默认的。",
+ "e.g. KRW": "如 KRW",
+ "Tax rate %": "税率 %",
+ "e.g. 10": "如 10",
+ "Tax name": "税名 Tax name",
+ "e.g. VAT / GST": "如 VAT / GST / 消费税",
+ "＋ Add my tax rate": "＋ 增加我的税率",
+ "🗑️ Recently deleted": "🗑️ 最近删除 Trash",
+ "Deleted entries stay 7 days and can be restored.": "删掉的账留 7 天，可以恢复。",
+ "Open Recently deleted →": "打开最近删除 →",
+ "⬇️ Export data": "⬇️ 导出数据 Export",
+ "Export CSV": "导出 CSV",
+ "Export entries as a CSV file — opens in Excel.": "把账单导成 CSV 表格，Excel 能打开。",
+ "🔊 Button sound": "🔊 按钮音效 Sound",
+ "Buttons make a pop sound. Turn it off for silence.": "点按钮会 “啵” 一声，关掉就没声了。",
+ "ℹ️ About Bookzumi": "ℹ️ 关于 Bookzumi",
+ "AI multi-currency ledger for international students. Photo / voice recognition for amount, currency and category; the app fetches Frankfurter rates and does the math itself, and you confirm before saving. Tax is counted on the tax-included total, never twice. #BuildHybridAI 2026.": "AI 多币种记账，面向留学生。拍照 / 语音识别金额、币种、分类，程序查 Frankfurter 汇率、自己算，确认后再保存。税按含税总价算，绝不重复加税。比赛 #BuildHybridAI 2026。",
+ "Not logged in (guest mode — entries stay in this browser)": "未登录（游客模式，账存在这台浏览器里）",
+ "Sound: On": "音效：开",
+ "Sound: Off": "音效：关",
+ "Recently deleted": "最近删除 · Trash",
+ "Deleted entries stay here 7 days. Tap “Restore” to add one back — after 7 days it's gone for good": "删掉的账会在这里留 7 天，点 “恢复” 就加回去，7 天后自动清掉，找不回来啦",
+ "← Back to Me": "← 回到 Me",
+ "Trash is empty 🐾": "回收站是空的 🐾",
+ "Deleted entries stay here 7 days, then are cleared automatically.": "删掉的账会在这里留 7 天，7 天后自动清掉。",
+ "Restore": "恢复 Restore",
+ "Moved to trash 🗑️ Restore within 7 days in Me → Recently deleted": "已移到回收站 🗑️ 7 天内可在 Me → 最近删除里恢复",
+ "Moved to trash locally, cloud didn't sync: ": "本地移到回收站了，云端没同步：",
+ "Restored locally, cloud didn't sync: ": "本地恢复了，云端没同步：",
+ "Restored ✓ ": "已恢复 ✓",
+ "This email is already registered — just tap Login.": "这个邮箱已经注册过了，直接点登录。",
+ "Wrong email or password — try again.": "邮箱或密码不对，再试一次。",
+ "Password is too short — at least 6 characters.": "密码太短了，至少 6 位。",
+ "That email doesn't look right — check it.": "邮箱格式不对，检查一下。",
+ "Too many tries — wait a bit and try again.": "试太多次了，等一会儿再试。",
+ "Logged in: ": "已登录：",
+ "(you'll only see this account's entries)": "（只会看到这个账号自己的账）",
+ "Guest mode: entries stay in this browser only — log in to save them to the cloud.": "游客模式：账只存在这台浏览器里，登录后才会存到云端。",
+ "Logging in…": "登录中…",
+ "Logged in ✓": "登录成功 ✓",
+ "Signing up…": "注册中…",
+ "Signed up and logged in ✓": "注册成功，已自动登录 ✓",
+ "Logged out — back to guest mode.": "已登出，回到游客模式。",
+ "No entries yet 🐾": "还没有账单哦 🐾",
+ "Tap Photo / Voice / Manual to log your first one!": "点拍照 / 语音 / 手动，记第一笔吧！",
+ "textContent = \"Edit\"": "textContent = \"改\"",
+ "CSV exported ✓": "已导出 CSV ✓",
+ "Fallback rate · 1": "备用汇率 fallback rate · 1",
+ "Latest rate (": "最新汇率 latest rate (",
+ "Delete ✕": "删除 ✕",
+ "Keep at least one identity.": "至少要留一个身份。",
+ "Deleted: ": "已删除：",
+ "(Entries logged under it are still there, under All on Home.)": "（用它记过的账还在，首页 All 里能看到）。",
+ "No custom tax rates yet.": "还没有自己加的税率。",
+ ">Delete<": ">删除<",
+ "Currency needs 3 letters, e.g. KRW.": "货币要填 3 个字母，比如 KRW。",
+ "Rate needs a number between 0–100, e.g. 10.": "税率要填 0–100 之间的数字，比如 10。",
+ "Saved: ": "已保存：",
+ "%. This currency will use it from now on.": "%，以后这个币种都按它算。",
+ "Custom tax": "自定义税",
+ "Type a name first, e.g. Work.": "先打一个名字，比如 Work 打工。",
+ "This identity already exists.": "这个身份已经有了。",
+ "Added identity: ": "已增加身份：",
+ "Receipt": "小票 Receipt",
+ "Grass": "小草",
+ "Gold coin": "金币",
+ "Grey cat": "灰猫",
+ "Walking grey cat — tap it to open the grey cat helper": "走路的灰猫，点它打开灰猫助手",
+ "Walking grey cat": "走路的灰猫",
+ "; // root on the button's top border, grass grows outside the border": "; // 根在按钮上边框上，草长在边框外面",
+ "Random pick on tap: 50% tiny-meow, 50% orlock": "点一下随机二选一：50% tiny-meow，50% orlock",
+ "CNY": "CNY 人民币",
+ "CAD": "CAD 加币",
+ "USD": "USD 美元",
+ "EUR": "EUR 欧元",
+ "GBP": "GBP 英镑",
+ "JPY": "JPY 日元",
+ "AUD": "AUD 澳元",
+ "HKD": "HKD 港币",
+ "e.g. Walmart": "例如 Walmart",
+ "Edit": "改",
+ "Tax": "税",
+ "Delete": "删除",
+ "Grey Cat Helper · meow~": "灰猫助手 · 喵~",
+ "Tap to skip": "点一下跳过",
+ "Done — moved to Confirm.": "识别完了，已跳到确认页。",
+ "I didn't catch that meow~ Try again!": "没听清喵~ 再试一次吧！",
+ "My categories": "我的分类",
+ "Add your own categories here, then pick one when you log an expense. Defaults: Grocery, Dining, Transport, Club supplies, Other.": "在这里加自己的分类，记账时选一个就行。默认：Grocery、Dining、Transport、Club supplies、Other。",
+ "＋ Add category": "＋ 添加分类",
+ "Type a name first, e.g. Gifts.": "先输入名字，比如 Gifts。",
+ "This category already exists.": "这个分类已经有了。",
+ "Added category: ": "已添加分类：",
+ "Keep at least one category.": "至少留一个分类。",
+ "(Entries logged under it are still there, in Report.)": "（用它记过的账还在，在 Report 里能看到。）",
+ "Cloud sync is on — your entries are saved and visible on any device.": "云同步已开启——你的账已保存，在任何设备上都能看到。",
+ "Cloud sync is off — your entries are saved in this browser only.": "云同步未开启——你的账只保存在这个浏览器里。",
+ "AI ready — photo and voice recognition are on.": "AI 已就绪——拍照和语音识别都可以用了。",
+ "Login isn't available right now — please try again later.": "登录现在不可用——请稍后再试。",
+ "Something went wrong — please try again.": "出了一点问题——请再试一次。",
+ "Connecting…": "连接中…",
+ "Profile": "个人资料",
+ "Currency pair": "货币对",
+ "Categories": "分类",
+ "Projects": "项目",
+ "My taxes": "我的税率",
+ "Export data": "导出数据",
+ "Notifications": "通知",
+ "About Bookzumi": "关于 Bookzumi",
+ "Button sound": "按钮音效",
+ "← Back to Me": "← 返回我的",
+ "Base: ": "基准：",
+ "👁 Show password": "👁 显示密码",
+ "🙈 Hide password": "🙈 隐藏密码",
+ "Forgot password?": "忘记密码？",
+ "Resend verification email": "重发验证邮件",
+ "Email not verified yet — check your inbox for the verification email, then tap the link.": "邮箱还没验证——去收件箱找验证邮件，点里面的链接。",
+ "Notifications aren't available yet — this version doesn't send push or email notifications.": "通知功能还没有——这个版本不发送推送或邮件通知。",
+ "Hold the phone closer, wait 1 second, then speak.": "把手机拿近一点，等 1 秒再说。",
+ "Tap the tile, wait 1 second, speak, then tap again when you are done.": "点一下小方块，等 1 秒，说完再点一下。",
+ "Listen to the playback below, then try again closer to the mic, or type it.": "先听听下面的回放，再离麦克风近点试一次，或者直接打字。",
+ "I didn't catch that meow~ Try again, or type it.": "没听清喵~ 再试一次，或者直接打字。",
+ "Take a photo, or choose one from your album:": "拍一张，或者从相册里选一张：",
+ "🖼️ Choose from album": "🖼️ 从相册选择",
+ "📷 Take a photo": "📷 拍照",
+ "📷 Pick a receipt photo": "📷 选一张收据照片",
+ " days left": " 天",
+ " (tax included)": "（含税）",
+ "spent ": "花了 ",
+ "No entries yet — nothing to compare meow~": "还没有账，没法比喵~",
+ "Grey cat is thinking… meow~": "灰猫在想…喵~",
+ "Grey cat is thinking…": "灰猫在想…",
+ "Grey cat didn't answer — Gemini may be busy (500). Try again in a minute meow~: ": "灰猫没回，可能是 Gemini 忙（500），等 1 分钟再试喵~：",
+ "By month (": "按月合计（",
+ "By category: ": "按分类合计：",
+ "Top category is ": "花得最多的分类是",
+ ", top month is ": "），花得最多的月份是",
+ ", biggest single expense is ": "），单笔最大是",
+ "Compare: last month ": "对比：上个月",
+ ", this month ": "，这个月",
+ ", difference ": "，差",
+ " is now in the trash meow~ Restore it within 7 days from Me → Recently deleted.": " 已经移到回收站了喵~ 7 天内去 Me → 最近删除里点恢复，就能加回来。",
+ "Noted — you want to delete ": "灰猫记下了：你要删的是",
+ ", right? Reply 'confirm delete' and I'll delete it meow~ You can restore it within 7 days from Me → Recently deleted.": "，对吗？回复‘确认删除’我就帮你删喵~ 删了 7 天内可以在 Me → 最近删除里恢复。"
+};
+const I18N_REV = {};
+for (const k in I18N) I18N_REV[I18N[k]] = k;
+const I18N_KEYS = Object.keys(I18N).sort((a, b) => b.length - a.length);
+const I18N_REV_KEYS = Object.keys(I18N_REV).sort((a, b) => b.length - a.length);
+let lang = localStorage.getItem("snapledger-lang-v2") || "en";
+function tr(en) { return lang === "zh" ? (I18N[en] !== undefined ? I18N[en] : en) : en; }
+function applyLang() {
+  const toZH = lang === "zh";
+  const map = toZH ? I18N : I18N_REV;
+  const keys = toZH ? I18N_KEYS : I18N_REV_KEYS;
+  const swapText = (txt) => {
+    if (map[txt] !== undefined) return map[txt];
+    for (const k of keys) {
+      const v = map[k];
+      // Idempotency guard: only swap if the text is NOT already in the target language.
+      // Without this, "Me" -> "Me · 我的" would re-fire on the next run ("Me" is a prefix
+      // of "Me · 我的") and stack "· 我的" forever; same for "Email"/"Login" suffixes.
+      if (txt.startsWith(k) && !txt.startsWith(v)) return v + txt.slice(k.length);
+      if (txt.endsWith(k) && !txt.endsWith(v)) return txt.slice(0, txt.length - k.length) + v;
+    }
+    return txt;
+  };
+  document.querySelectorAll("body *").forEach(el => {
+    if (el.tagName === "SCRIPT" || el.tagName === "STYLE") return;
+    if (el.closest("#chatLog")) return;
+    if (el.children.length === 0 && el.textContent) {
+      const next = swapText(el.textContent);
+      if (next !== el.textContent) el.textContent = next;
+    }
+    if (el.placeholder && map[el.placeholder] !== undefined) el.placeholder = map[el.placeholder];
+    const al = el.getAttribute && el.getAttribute("aria-label");
+    if (al && map[al] !== undefined) el.setAttribute("aria-label", map[al]);
+    if (el.dataset && el.dataset.ask && map[el.dataset.ask] !== undefined) el.dataset.ask = map[el.dataset.ask];
+  });
+  const btn = document.getElementById("btnLang");
+  if (btn) btn.textContent = lang === "en" ? "🌐 中文" : "🌐 EN";
+  document.title = lang === "en" ? "Bookzumi · Photo + Voice + Manual entry" : "Bookzumi · 拍照 + 语音 + 手动记账";
+}
+document.getElementById("btnLang").addEventListener("click", () => {
+  lang = lang === "en" ? "zh" : "en";
+  localStorage.setItem("snapledger-lang-v2", lang);
+  renderHome(); renderReport(); renderTrash(); renderProjects(); renderCustomTaxes();
+  if (draft) fillConfirm();
+  updateSoundBtn();
+  applyLang();
+});
+function renderAll() { renderHome(); renderReport(); renderTrash(); renderProjects(); renderCategories(); renderProfile(); renderCustomTaxes(); if (draft) fillConfirm(); updateSoundBtn(); }
+applyLang();
+const splashEl = document.getElementById("splash");
+let splashDone = false;
+function hideSplash() { if (splashDone) return; splashDone = true; splashEl.classList.add("hide"); setTimeout(() => splashEl.remove(), 700); }
+setTimeout(hideSplash, 1800);
+splashEl.addEventListener("click", hideSplash);
+function renderHome() {
+  document.getElementById("homeBase").textContent = baseCurrency;
+  const total = totalInBase(expenses);
+  document.getElementById("homeTotal").textContent = fmt(total);
+  const disp = displayCurrency(baseCurrency);
+  document.getElementById("homeConverted").textContent = "≈ " + fmt(convert(total, baseCurrency, disp)) + " " + disp;
+  const listEl = document.getElementById("expenseList");
+  const shown = filter === "All" ? expenses : expenses.filter(e => e.project === filter);
+  if (shown.length === 0) {
+    listEl.innerHTML = '<div class="card" style="text-align:center">No entries yet 🐾<br><span class="small">Tap Photo / Voice / Manual to log your first one!</span></div>';
+    return;
+  }
+  listEl.innerHTML = "";
+  shown.forEach(e => {
+    const div = document.createElement("div");
+    div.className = "card item";
+    const icon = e.source === "photo" ? "🧾" : e.source === "speech" ? "🎙️" : "✏️";
+    if (e.receiptThumb) {
+      const thumb = document.createElement("img");
+      thumb.className = "receipt-thumb"; thumb.src = e.receiptThumb; thumb.alt = "Receipt";
+      thumb.addEventListener("click", (ev) => { ev.stopPropagation(); showReceipt(e.receiptThumb); });
+      div.appendChild(thumb);
+    }
+    div.innerHTML += '<span style="font-size:28px">' + icon + '</span>' +
+      '<span class="main"><b>' + escapeHtml(e.merchant) + '</b><br>' +
+      '<span class="small">' + e.date.slice(5) + " · " + e.currency + " " + fmt(e.amount) + (e.hstIncluded ? " (tax included)" : "") + "</span><br>" +
+      '<b style="color:#2f4a3a">≈ ' + fmt(convert(e.amount, e.currency, baseCurrency)) + " " + baseCurrency + "</b></span>";
+    const openBtn = document.createElement("button");
+    openBtn.className = "ghost"; openBtn.textContent = "Edit";
+    openBtn.addEventListener("click", () => openDraft(e));
+    const delBtn = document.createElement("button");
+    delBtn.className = "ghost"; delBtn.textContent = "🗑️";
+    delBtn.addEventListener("click", async () => { await softDeleteExpense(e); });
+    div.appendChild(openBtn); div.appendChild(delBtn);
+    listEl.appendChild(div);
+  });
+  applyLang();
+}
+function escapeHtml(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+
+function toggleCard(id) {
+  const el = document.getElementById(id);
+  const wasHidden = el.style.display === "none";
+  ["photoCard", "speechCard", "manualCard"].forEach(x => document.getElementById(x).style.display = "none");
+  if (wasHidden) el.style.display = "block";
+}
+document.getElementById("btnPhoto").addEventListener("click", () => toggleCard("photoCard"));
+document.getElementById("btnSpeech").addEventListener("click", () => toggleCard("speechCard"));
+document.getElementById("btnManual").addEventListener("click", () => toggleCard("manualCard"));
+
+
+let currentFile = null;
+let currentReceiptThumb = null;
+// Receipt thumbnail: shrink the receipt photo to max 600px, JPEG 0.6 (~30-80KB),
+// so it fits inside the expense record (localStorage + Firestore, 1MB/doc limit).
+function makeReceiptThumb(file) {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const scale = Math.min(1, 600 / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL("image/jpeg", 0.6));
+      } catch (e) { resolve(null); }
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+    img.src = url;
+  });
+}
+async function onPhotoPicked(file) {
+  currentFile = file;
+  if (!currentFile) return;
+  currentReceiptThumb = await makeReceiptThumb(currentFile);
+  const preview = document.getElementById("preview");
+  preview.src = URL.createObjectURL(currentFile);
+  preview.style.display = "block";
+  document.getElementById("photoStatus").textContent = "Photo picked: " + currentFile.name + " — tap the button below to read it.";
+}
+const albumInput = document.getElementById("photoAlbum");
+albumInput.addEventListener("change", async () => { await onPhotoPicked(albumInput.files[0]); });
+document.getElementById("btnAlbum").addEventListener("click", () => albumInput.click());
+function fileToBase64(file) {
+
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(",")[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+function cleanJson(text) { return text.replace(/```json|```/g, "").trim(); }
+document.getElementById("runPhoto").addEventListener("click", async () => {
+  if (!currentFile) { document.getElementById("photoStatus").textContent = "Pick a receipt photo first."; return; }
+  const statusEl = document.getElementById("photoStatus");
+  statusEl.textContent = "Reading… give it a few seconds. A 500 means Gemini is busy — try again in a minute.";
+  try {
+    const imageData = await fileToBase64(currentFile);
+    const prompt = "Look at this receipt photo and return JSON only, no explanation, no ```:\n{\"merchant\": \"merchant name\", \"date\": \"YYYY-MM-DD\", \"amount\": number, \"currency\": \"CAD or USD or CNY or EUR or GBP or JPY or AUD or HKD\", \"category\": \"Dining / Grocery / Transport / etc.\"}\nIf you cannot read it, write null. Use the tax-included total actually paid. For currency, look at the symbol first: £=GBP, €=EUR, ¥ by address (China=CNY, Japan=JPY); for $ with no explanation, use the address/country/postcode: Canada=CAD, USA=USD, Australia=AUD; if there is no symbol and no address, infer from the merchant name and language — never guess randomly.";
+    await ensureDeviceModel();
+    const result = await model.generateContent([prompt, { inlineData: { mimeType: currentFile.type || "image/jpeg", data: imageData } }]);
+    console.log("inferenceSource:", result.response.inferenceSource);
+    const extracted = JSON.parse(cleanJson(result.response.text()));
+    document.getElementById("photoResult").textContent = JSON.stringify(extracted, null, 2);
+    await openDraftFromExtracted(extracted, "photo", "Photo result — check it, then save.");
+    statusEl.textContent = "Done reading — moved to Confirm, check it before saving.";
+  } catch (e) {
+    statusEl.textContent = "Error: " + (e.message || e);
+    document.getElementById("photoResult").textContent = String(e);
+  }
+});
+
+
+let mediaRecorder = null;
+let recChunks = [];
+let recording = false;
+let recTimer = null; let recStart = 0; let recCountTimer = null; let startingMic = false;
+async function blobToBase64(blob) {
+  const dataUrl = await new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = rej;
+    r.readAsDataURL(blob);
+  });
+  return dataUrl.split(',')[1];
+}
+document.getElementById("btnMic").addEventListener("click", async () => {
+  const micStatus = document.getElementById("micStatus");
+  const btn = document.getElementById("btnMic");
+  await recordWithGemini(micStatus, btn);
+});
+async function recordWithGemini(micStatus, btn) {
+  if (startingMic) return; // a tap while the mic is still starting: ignore it
+  if (recording) {
+    if (Date.now() - recStart < 1500) return; // ignore accidental double-tap right after starting
+    try { mediaRecorder.stop(); } catch (e) {}
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+    micStatus.textContent = "This browser can't record audio — type it below instead.";
+    return;
+  }
+  try {
+    startingMic = true;
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    startingMic = false;
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    const mimeList = isIOS ? ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'] : ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4;codecs=mp4a.40.2', 'audio/mp4'];
+    const mimeType = mimeList.find(t => MediaRecorder.isTypeSupported(t)) || '';
+    mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType: mimeType }) : new MediaRecorder(stream);
+    recChunks = [];
+    mediaRecorder.ondataavailable = (e) => { if (e.data.size) recChunks.push(e.data); }
+    mediaRecorder.onerror = (e) => { console.log("recorder error:", e && e.error ? e.error.name : e); };;
+    mediaRecorder.onstop = async () => {
+      clearTimeout(recTimer);
+      clearInterval(recCountTimer);
+      stream.getTracks().forEach(t => t.stop());
+      recording = false;
+      btn.classList.remove("recording");
+      micStatus.textContent = "Recorded — Gemini is listening…";
+      try {
+        const blob = new Blob(recChunks, { type: mediaRecorder.mimeType });
+        if (Date.now() - recStart < 1000) { micStatus.textContent = tr("I didn't catch that meow~ Try again!") + " " + tr("Tap the tile, wait 1 second, speak, then tap again when you are done."); return; }
+        const cleanMime = (blob.type || 'audio/mp4').split(';')[0].trim();
+        const playback = document.getElementById("recPlayback");
+        playback.src = URL.createObjectURL(blob);
+        playback.style.display = "block";
+        const recSecs = ((Date.now() - recStart) / 1000).toFixed(1);
+        micStatus.textContent = "Recording size: " + Math.round(blob.size / 1024) + "  KB, " + recSecs + "s, format: " + cleanMime + ", Gemini is listening…";
+        if (blob.size < 1000) { micStatus.textContent = tr("I didn't catch that meow~ Try again!") + " " + tr("Hold the phone closer, wait 1 second, then speak."); return; }
+        const base64 = await blobToBase64(blob);
+        const today = todayIso();
+        const spokenLang = document.getElementById("speechLang").value;
+        const prompt = "Listen to this expense voice note. The user is speaking " + spokenLang + ". Transcribe it word for word FIRST, in " + spokenLang + " exactly as spoken — Chinese stays in Chinese characters, English stays in English, French stays in French. Do NOT translate the transcript to another language, and do NOT guess a different language. Then extract exactly one expense as JSON only, no explanation, no ```: {\"transcript\": \"what you heard, word for word, in the original language\", \"merchant\": \"shop name\", \"date\": \"YYYY-MM-DD\", \"amount\": number, \"currency\": \"CAD or USD or CNY or EUR or GBP or JPY or AUD or HKD, infer $ from the country/address if spoken\", \"category\": \"Dining or Grocery or Transport or Other\"}. Today is " + today + ". If no date is spoken, use today. Amount is the total the user said, do NOT convert currency. Return the amount exactly as spoken. If the amount is unclear, say so in the transcript and do NOT guess a number. If the audio is silent, too quiet, or you cannot make out the words, set transcript to \"unclear\" and amount to 0 — NEVER invent words, numbers, or a merchant name. If only part of the sentence is clear, transcribe only the part you clearly heard.";
+        await ensureDeviceModel();
+        const result = await model.generateContent([prompt, { inlineData: { data: base64, mimeType: cleanMime } }]);
+        console.log("inferenceSource:", result.response.inferenceSource);
+        const extracted = JSON.parse(cleanJson(result.response.text()));
+        if (!extracted.transcript || extracted.transcript.toLowerCase().includes("unclear")) { micStatus.textContent = tr("I didn't catch that meow~ Try again!") + " " + tr("Listen to the playback below, then try again closer to the mic, or type it."); return; }
+        document.getElementById("speechText").value = extracted.transcript;
+        micStatus.textContent = "Heard: “" + (extracted.transcript || "") + "” — check if it's right. If yes, tap “Read this sentence” below; if not, fix it in the box.";
+        document.getElementById("speechStatus").textContent = "No entry yet. Check the exact words in the box above — when they're right, tap “Read this sentence”.";
+      } catch (e) {
+        micStatus.textContent = tr("I didn't catch that meow~ Try again, or type it.") + " (" + (e.message || e) + ")";
+      }
+    };
+    mediaRecorder.start(250);
+    recStart = Date.now();
+    recording = true;
+    btn.classList.add("recording");
+    micStatus.textContent = "Recording… 0s — wait 1 second, then speak clearly. Tap the tile again when you are done.";
+    recCountTimer = setInterval(() => { const s = Math.floor((Date.now() - recStart) / 1000); micStatus.textContent = "Recording… " + s + "s — tap the tile again when you are done."; }, 1000);
+    recTimer = setTimeout(() => { if (recording) { try { mediaRecorder.stop(); } catch (e) {} } }, 30000);
+  } catch (e) {
+    startingMic = false;
+    recording = false;
+    micStatus.textContent = "Mic isn't on: tap Allow, or turn it on in settings, then try again.";
+  }
+}
+
+document.getElementById("runSpeech").addEventListener("click", async () => {
+  const text = document.getElementById("speechText").value.trim();
+  const statusEl = document.getElementById("speechStatus");
+  if (!text) { statusEl.textContent = "Speak first, or type a sentence above, e.g. lunch 15 dollars."; return; }
+  statusEl.textContent = "Reading…";
+  const withTimeout = (pr, ms, label) => Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej(new Error(label + " timed out")), ms))]);
+  try {
+    const prompt = "Extract the expense from this sentence and return JSON only, no explanation, no ```:\n{\"merchant\": \"merchant name\", \"date\": \"YYYY-MM-DD\", \"amount\": number, \"currency\": \"CAD or USD or CNY or EUR or GBP or JPY or AUD or HKD\", \"category\": \"Dining / Grocery / Transport / etc.\"}\nIf there is no date, use today. The amount is the total the user said. Infer $ currency from country/address.\nThe sentence is: " + JSON.stringify(text);
+    await withTimeout(ensureDeviceModel(), 8000, "On-device AI");
+    const result = await withTimeout(model.generateContent(prompt), 20000, "Gemini");
+    const extracted = JSON.parse(cleanJson(result.response.text()));
+    await openDraftFromExtracted(extracted, "speech", "Heard: \u201c" + text + "\u201d — check it, then save.");
+    statusEl.textContent = "Done — moved to Confirm.";
+  } catch (e) {
+
+    const parsed = parseSpeechLocal(text);
+    if (parsed) { await openDraftFromExtracted(parsed, "speech", "Gemini didn't answer — used the local parser as a fallback. Check it, then save."); statusEl.textContent = "Used the local parser as a fallback — moved to Confirm."; }
+    else { statusEl.textContent = "No amount found — try manual entry:  " + (e.message || e); }
+  }
+});
+function parseSpeechLocal(raw) {
+
+  const m = raw.match(/(\d+(?:[.,]\d{1,2})?)/);
+  if (!m) return null;
+  let currency = "CAD";
+  if (/(¥|元|块|人民币|yuan|rmb|cny)/i.test(raw)) currency = "CNY";
+  else if (/(usd|us dollars?|美元)/i.test(raw)) currency = "USD";
+  else if (/(cad|canadian|加元|加币)/i.test(raw)) currency = "CAD";
+  const merchant = raw.replace(/(\d+(?:[.,]\d{1,2})?)/, " ").replace(/(cad|cny|usd|dollars?|yuan|rmb|元|美元|加元|加币)/gi, " ").trim() || "Expense";
+  let category = "Other";
+  if (/(lunch|dinner|breakfast|coffee|food|eat|meal|吃饭|午饭|晚饭)/i.test(raw)) category = "Dining";
+  else if (/(walmart|grocer|supermarket|购物|超市)/i.test(raw)) category = "Grocery";
+  else if (/(taxi|bus|uber|交通|打车)/i.test(raw)) category = "Transport";
+  return { merchant: merchant, date: todayIso(), amount: parseFloat(m[1].replace(",", ".")), currency: currency, category: category };
+}
+
+
+document.getElementById("mDate").value = todayIso();
+document.getElementById("runManual").addEventListener("click", async () => {
+  const amount = parseFloat(document.getElementById("mAmount").value);
+  if (!document.getElementById("mMerchant").value.trim()) { document.getElementById("manualStatus").textContent = "Write the merchant name first, e.g. Walmart."; return; }
+  if (!amount || amount <= 0) { document.getElementById("manualStatus").textContent = "Amount must be greater than 0."; return; }
+  const extracted = {
+    merchant: document.getElementById("mMerchant").value.trim(),
+    date: document.getElementById("mDate").value || todayIso(),
+    amount: amount,
+    currency: document.getElementById("mCurrency").value,
+    category: document.getElementById("mCategory").value
+  };
+  await openDraftFromExtracted(extracted, "manual", "Typed by hand — check it, then save.", document.getElementById("mProject").value);
+});
+
+
+async function openDraftFromExtracted(extracted, source, banner, project) {
+
+  draft = {
+    id: null,
+    merchant: extracted.merchant || "Expense",
+    amount: Number(extracted.amount) || 0,
+    currency: (/^[A-Za-z]{3}$/.test(extracted.currency || "") ? extracted.currency.toUpperCase() : ""),
+    date: extracted.date || todayIso(),
+    category: mapCategory(extracted.category),
+    project: project || "Personal",
+    note: "",
+    taxMode: "included",
+    source: source,
+    receiptThumb: source === "photo" ? currentReceiptThumb : null,
+    banner: banner || ""
+  };
+  draftRate = null; draftDate = null;
+  if (draft.currency && draft.currency !== baseCurrency) {
+    try {
+      const r = await fetchRateOne(draft.currency, baseCurrency);
+      draftRate = r.rate; draftDate = r.date;
+      extraRates[draft.currency + "->" + baseCurrency] = draftRate;
+    } catch (e) { draftRate = null; }
+  } else {
+    draftRate = 1; draftDate = rates ? rates.date : null;
+  }
+  fillConfirm();
+  showTab("confirm");
+}
+function mapCategory(c) {
+  let out = "Other";
+  if (!c) out = "Other";
+  else if (/吃饭|Dining|dinner|lunch|food/i.test(c)) out = "Dining";
+  else if (/购物|Grocery|超市|walmart/i.test(c)) out = "Grocery";
+  else if (/交通|Transport|taxi|bus/i.test(c)) out = "Transport";
+  else if (/社团|Club/i.test(c)) out = "Club supplies";
+  else if (categories.includes(c)) out = c;
+  else out = "Other";
+  return categories.includes(out) ? out : "Other";
+}
+function openDraft(e) {
+
+  draft = { id: e.id, merchant: e.merchant, amount: e.amount, currency: e.currency, date: e.date, category: e.category, project: e.project, note: e.note || "", taxMode: e.hstIncluded ? "included" : "none", source: e.source, receiptThumb: e.receiptThumb || null, banner: "Editing a saved entry — saving will overwrite it." };
+  draftRate = e.rate || null; draftDate = e.rateDate || null;
+  if (draftRate && e.currency !== baseCurrency) extraRates[e.currency + "->" + baseCurrency] = draftRate;
+  fillConfirm();
+  showTab("confirm");
+}
+function fillConfirm() {
+  if (!draft) return;
+  document.getElementById("dMerchant").value = draft.merchant;
+  document.getElementById("dAmount").value = draft.amount;
+  document.getElementById("dCurrency").value = draft.currency;
+  if (draft.category && !categories.includes(draft.category)) { const o = document.createElement("option"); o.value = draft.category; o.textContent = draft.category; document.getElementById("dCategory").appendChild(o); }
+  document.getElementById("dCategory").value = draft.category;
+  document.getElementById("dProject").value = draft.project;
+  document.getElementById("dDate").value = draft.date;
+  document.getElementById("dNote").value = draft.note || "";
+  document.getElementById("dTax").value = draft.taxMode;
+  document.getElementById("dTaxRate").value = "";
+  const cr = document.getElementById("confirmReceipt");
+  if (draft.receiptThumb) { cr.src = draft.receiptThumb; cr.style.display = "block"; }
+  else { cr.style.display = "none"; cr.removeAttribute("src"); }
+  document.getElementById("draftBanner").textContent = draft.banner || "";
+  if (!draft.currency) document.getElementById("draftBanner").textContent = "Currency not recognized — type one below (e.g. GBP / KRW) and the rate loads automatically.";
+  updateConfirm();
+  applyLang();
+}
+function updateConfirm() {
+  if (!draft) return;
+
+  const amount = parseFloat(document.getElementById("dAmount").value) || 0;
+  const currency = (document.getElementById("dCurrency").value || "").trim().toUpperCase();
+  const taxMode = document.getElementById("dTax").value;
+  const taxRateOverride = parseFloat(document.getElementById("dTaxRate").value);
+  const tax = (!isNaN(taxRateOverride) && taxRateOverride >= 0) ? { rate: taxRateOverride / 100, name: "Custom tax" } : taxInfo(currency);
+  const total = taxMode === "pretax" ? Math.round(amount * (1 + tax.rate) * 100) / 100 : amount;
+  document.getElementById("cAmount").textContent = fmt(total);
+  document.getElementById("cCurrency").textContent = currency;
+
+  if (!currency) {
+    document.getElementById("cConverted").textContent = "Fill in a currency above first — the rate loads automatically.";
+    return;
+  }
+  let converted;
+  if (draftRate && draft && currency === draft.currency && currency !== baseCurrency) {
+    converted = total * draftRate;
+  } else {
+    converted = convert(total, currency, baseCurrency);
+  }
+  document.getElementById("cConverted").textContent = "≈ " + fmt(converted) + " " + baseCurrency + (draftRate ? "(rate 1 " + currency + " = " + draftRate + " " + baseCurrency + (draftDate ? "，" + draftDate : "") + "）" : "");
+  if (taxMode === "included" && amount > 0 && tax.rate > 0) {
+    document.getElementById("cHst").textContent = tax.name + " breakdown: pre-tax " + currency + " " + fmt(total / (1 + tax.rate)) + " + " + tax.name + " (" + Math.round(tax.rate * 100) + "%) " + currency + " " + fmt(total * tax.rate / (1 + tax.rate)) + " = " + currency + " " + fmt(total) + "(tax-included total, tax never added twice)";
+  } else if (taxMode === "included" && amount > 0) {
+    document.getElementById("cHst").textContent = "No tax / tax-free, tax-included total = " + currency + " " + fmt(total);
+  } else if (taxMode === "pretax" && amount > 0) {
+    document.getElementById("cHst").textContent = "Pre-tax " + currency + " " + fmt(amount) + " + " + tax.name + " (" + Math.round(tax.rate * 100) + "%) " + currency + " " + fmt(total - amount) + " = total " + currency + " " + fmt(total);
+  } else {
+    document.getElementById("cHst").textContent = "";
+  }
+  document.getElementById("cRate").textContent = rates && !rates.fallback ? "Rate date " + rates.date + " · Frankfurter" : "Fallback rate (used when Frankfurter is unreachable)";
+}
+["dMerchant", "dAmount", "dCurrency", "dCategory", "dProject", "dDate", "dNote", "dTax", "dTaxRate"].forEach(id => {
+  document.getElementById(id).addEventListener("input", updateConfirm);
+  document.getElementById(id).addEventListener("change", updateConfirm);
+});
+document.getElementById("dCurrency").addEventListener("change", async () => {
+  const c = (document.getElementById("dCurrency").value || "").trim().toUpperCase();
+  document.getElementById("dCurrency").value = c;
+  if (!c || c === baseCurrency || !/^[A-Z]{3}$/.test(c)) return;
+  if (draft) draft.currency = c;
+  try {
+    const r = await fetchRateOne(c, baseCurrency);
+    draftRate = r.rate; draftDate = r.date;
+    extraRates[c + "->" + baseCurrency] = draftRate;
+  } catch (e) {
+    draftRate = null;
+    document.getElementById("cConverted").textContent = "No rate for this currency — try another one, or check the spelling.";
+    return;
+  }
+  updateConfirm();
+});
+document.getElementById("btnBackHome").addEventListener("click", () => showTab("home"));
+
+
+document.getElementById("btnSave").addEventListener("click", async () => {
+  if (!draft) { document.getElementById("saveStatus").textContent = "No draft yet — log one by photo, voice, or manual entry."; return; }
+  const merchant = document.getElementById("dMerchant").value.trim();
+  const amountRaw = parseFloat(document.getElementById("dAmount").value);
+  const taxMode = document.getElementById("dTax").value;
+  if (!merchant) { document.getElementById("saveStatus").textContent = "Write the merchant name first."; return; }
+  if (!amountRaw || amountRaw <= 0) { document.getElementById("saveStatus").textContent = "Amount must be greater than 0."; return; }
+  const saveRateOverride = parseFloat(document.getElementById("dTaxRate").value);
+  const saveTax = (!isNaN(saveRateOverride) && saveRateOverride >= 0) ? { rate: saveRateOverride / 100, name: "Custom tax" } : taxInfo((document.getElementById("dCurrency").value || "").trim().toUpperCase());
+  const total = taxMode === "pretax" ? Math.round(amountRaw * (1 + saveTax.rate) * 100) / 100 : Math.round(amountRaw * 100) / 100;
+  const expense = {
+    id: draft.id || Date.now(),
+    merchant: merchant,
+    amount: total,
+    currency: (document.getElementById("dCurrency").value || "").trim().toUpperCase() || baseCurrency,
+    date: document.getElementById("dDate").value || todayIso(),
+    category: document.getElementById("dCategory").value,
+    project: document.getElementById("dProject").value,
+    note: document.getElementById("dNote").value || "",
+    hstIncluded: taxMode !== "none",
+    source: draft.source,
+    receiptThumb: draft.receiptThumb || null,
+    rate: draftRate, rateDate: draftDate
+  };
+
+  if (draftRate && expense.currency !== baseCurrency) extraRates[expense.currency + "->" + baseCurrency] = draftRate;
+
+  const idx = expenses.findIndex(x => x.id === expense.id);
+  if (idx >= 0) expenses[idx] = expense; else expenses.push(expense);
+  saveLocal();
+  let cloudMsg = "(browser only)";
+  if (currentUid) {
+    try {
+      const cloudId = await saveToFirestore(expense);
+      expense.id = cloudId;
+      const idx2 = expenses.findIndex(x => x.id === cloudId || (idx >= 0 && expenses[idx] === expense));
+      if (idx2 >= 0) expenses[idx2] = expense;
+      saveLocal();
+      cloudMsg = "(local + cloud ✓, cloud id: " + cloudId + "）";
+    } catch (e) {
+      cloudMsg = "(browser only, cloud didn't save: " + (e.code || e.message) + "）";
+    }
+  }
+  document.getElementById("saveStatus").textContent = "Saved ✓ " + cloudMsg;
+  playCoins();
+  const sc = document.getElementById("saveCoin");
+  sc.classList.remove("show"); void sc.offsetWidth; sc.classList.add("show");
+  setTimeout(() => sc.classList.remove("show"), 2000);
+  draft = null;
+  renderHome(); renderReport();
+  toast("Saved ✓");
+  setTimeout(() => showTab("home"), 600);
+});
+
+
+function renderReport() {
+  const total = totalInBase(expenses);
+  document.getElementById("reportBase").textContent = baseCurrency;
+  document.getElementById("reportTotal").textContent = fmt(total);
+  const disp = displayCurrency(baseCurrency);
+  document.getElementById("reportConverted").textContent = "≈ " + fmt(convert(total, baseCurrency, disp)) + " " + disp;
+  const latest = expenses.reduce((a, e) => (e.date > a ? e.date : a), "");
+  const month = latest || todayIso();
+  document.getElementById("reportMonth").textContent = new Date(month + "T00:00:00").toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const byProject = {};
+  expenses.forEach(e => { byProject[e.project] = (byProject[e.project] || 0) + convert(e.amount, e.currency, baseCurrency); });
+  const projList = Object.keys(byProject).map(k => ({ label: k, amount: byProject[k] })).sort((a, b) => b.amount - a.amount);
+  const maxP = Math.max(0, ...projList.map(p => p.amount));
+  const projEl = document.getElementById("reportProjects");
+  projEl.innerHTML = projList.length ? "" : '<p class="small">No entries yet.</p>';
+  projList.forEach(p => {
+    const d = document.createElement("div"); d.style.margin = "8px 0";
+    d.innerHTML = '<div class="bar" style="width:' + Math.max(12, Math.round(p.amount / maxP * 100)) + '%">' + escapeHtml(p.label) + '</div><p>' + baseCurrency + " " + fmt(p.amount) + "</p>";
+    projEl.appendChild(d);
+  });
+  const byCat = {};
+  expenses.forEach(e => { byCat[e.category] = (byCat[e.category] || 0) + convert(e.amount, e.currency, baseCurrency); });
+  const catList = Object.keys(byCat).map(k => ({ label: k, amount: byCat[k] })).sort((a, b) => b.amount - a.amount);
+  const maxC = Math.max(0, ...catList.map(c => c.amount));
+  const catEl = document.getElementById("reportCategories");
+  catEl.innerHTML = catList.length ? "" : '<p class="small">No entries yet.</p>';
+  catList.forEach(c => {
+    const d = document.createElement("div"); d.style.margin = "8px 0";
+    d.innerHTML = '<div class="bar" style="width:' + Math.max(12, Math.round(c.amount / maxC * 100)) + '%">' + escapeHtml(c.label) + '</div><p>' + baseCurrency + " " + fmt(c.amount) + "</p>";
+    catEl.appendChild(d);
+  });
+  const out = expenses.filter(e => e.merchant === "Outsourcing");
+  const outEl = document.getElementById("reportOutsourcing");
+  if (out.length) {
+    const outCny = out.filter(e => e.currency === "CNY").reduce((s, e) => s + e.amount, 0);
+    const outBase = out.reduce((s, e) => s + convert(e.amount, e.currency, baseCurrency), 0);
+    outEl.style.display = "block";
+    document.getElementById("reportOutText").textContent = (outCny > 0 ? "CNY " + fmt(outCny) + "  ≈  " : "") + baseCurrency + " " + fmt(outBase);
+  } else { outEl.style.display = "none"; }
+  applyLang();
+}
+
+
+document.getElementById("btnCsv").addEventListener("click", () => {
+  const esc = v => { const s = String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const lines = ["id,date,merchant,amount,currency,category,project,note,hst_included,source"];
+  expenses.forEach(e => lines.push([e.id, e.date, esc(e.merchant), e.amount.toFixed(2), e.currency, esc(e.category), esc(e.project), esc(e.note), e.hstIncluded ? "yes" : "no", e.source].join(",")));
+  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "bookzumi-expenses.csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  toast("CSV exported ✓");
+});
+function updateMeMenu() {
+  const cp = document.getElementById("meCurrencyPair"); if (cp) cp.textContent = "Base: " + baseCurrency;
+  const ss = document.getElementById("meSoundState"); if (ss) ss.textContent = soundOn ? "Sound: On" : "Sound: Off";
+}
+function updateSoundBtn() { updateMeMenu(); applyLang();
+}
+document.getElementById("catAvatar").addEventListener("click", () => {
+  const cat = document.getElementById("catAvatar");
+  cat.classList.remove("cat-bounce"); void cat.offsetWidth; cat.classList.add("cat-bounce");
+});
+document.getElementById("fbStatus").textContent = "AI ready — photo and voice recognition are on.";
+
+
+document.getElementById("btnAddTax").addEventListener("click", () => {
+  const cur = (document.getElementById("taxCurrency").value || "").trim().toUpperCase();
+  const pct = parseFloat(document.getElementById("taxRatePct").value);
+  const name = (document.getElementById("taxName").value || "").trim() || "Tax";
+  if (!/^[A-Z]{3}$/.test(cur)) { document.getElementById("taxAddStatus").textContent = "Currency needs 3 letters, e.g. KRW."; return; }
+  if (isNaN(pct) || pct < 0 || pct > 100) { document.getElementById("taxAddStatus").textContent = "Rate needs a number between 0–100, e.g. 10."; return; }
+  const idx = customTaxes.findIndex(x => x.currency === cur);
+  if (idx >= 0) customTaxes[idx] = { currency: cur, rate: pct / 100, name: name };
+  else customTaxes.push({ currency: cur, rate: pct / 100, name: name });
+  saveCustomTaxes(); renderCustomTaxes();
+  document.getElementById("taxAddStatus").textContent = "Saved: " + cur + " " + name + " " + pct + "%. This currency will use it from now on.";
+  document.getElementById("taxCurrency").value = ""; document.getElementById("taxRatePct").value = ""; document.getElementById("taxName").value = "";
+});
+renderCustomTaxes();
+document.getElementById("baseCurrencyTop").value = baseCurrency;
+document.getElementById("baseCurrencyMe").value = baseCurrency;
+updateMeMenu();
+updateSoundBtn();
+
+
+function compareSummary() {
+  if (!expenses.length) return tr("No entries yet — nothing to compare meow~");
+  const byMonth = {}, byCat = {}, byMerchant = {};
+  expenses.forEach(e => {
+    const amt = convert(e.amount, e.currency, baseCurrency);
+    const m = (e.date || "").slice(0, 7) || "Unknown month";
+    byMonth[m] = (byMonth[m] || 0) + amt;
+    byCat[e.category || "Other"] = (byCat[e.category || "Other"] || 0) + amt;
+    byMerchant[e.merchant || "Unknown"] = (byMerchant[e.merchant || "Unknown"] || 0) + amt;
+  });
+  const sortDesc = (o) => Object.keys(o).map(k => [k, o[k]]).sort((a, b) => b[1] - a[1]);
+  const months = sortDesc(byMonth), cats = sortDesc(byCat), merchants = sortDesc(byMerchant);
+  const topExpense = expenses.slice().sort((a, b) => convert(b.amount, b.currency, baseCurrency) - convert(a.amount, a.currency, baseCurrency))[0];
+  let s = tr("By month (") + baseCurrency + "): " + months.map(x => x[0] + " " + fmt(x[1])).join(", ") + ".";
+  s += " " + tr("By category: ") + cats.map(x => x[0] + " " + fmt(x[1])).join(", ") + ".";
+  s += " " + tr("Top category is ") + cats[0][0] + " (" + fmt(cats[0][1]) + " " + baseCurrency + ")" + tr(", top month is ") + months[0][0] + " (" + fmt(months[0][1]) + " " + baseCurrency + ")" + tr(", biggest single expense is ") + topExpense.merchant + " " + topExpense.amount + " " + topExpense.currency + " (" + topExpense.date + ").";
+  if (months.length >= 2) s += " " + tr("Compare: last month ") + months[1][0] + " " + tr("spent ") + fmt(months[1][1]) + tr(", this month ") + months[0][0] + " " + tr("spent ") + fmt(months[0][1]) + tr(", difference ") + fmt(Math.abs(months[0][1] - months[1][1])) + " " + baseCurrency + ".";
+  return s;
+}
+function chatContext() {
+  const screen = (document.querySelector(".screen.active") || {}).id || "screen-home";
+  const total = totalInBase(expenses);
+  const disp = displayCurrency(baseCurrency);
+  const rateLine = rates ? ("1 " + rates.base + " ≈ " + rates.rates[disp] + " " + disp + ", " + rates.date + ", Frankfurter") : "Rate not loaded yet";
+  const draftLine = draft ? ("Confirm draft:  " + draft.merchant + " " + draft.amount + " " + draft.currency + ", " + draft.date) : "No draft on Confirm";
+  const recentLine = expenses.slice(0, 5).map(e => e.merchant + " " + e.amount + " " + e.currency + " " + e.date).join("；") || "No entries";
+  return "Current screen:  " + screen + "; target currency:  " + baseCurrency + "; saved  " + expenses.length + "  entries, app-calculated total  " + total.toFixed(2) + " " + baseCurrency + "; rate:  " + rateLine + "；" + draftLine + ". Last 5: " + recentLine + ". Comparison data (calculated by the app — use it directly, don't recalculate): " + compareSummary() + "。";
+}
+let pendingDelete = null;
+async function askChat(q) {
+  const log = document.getElementById("chatLog");
+  const status = document.getElementById("chatStatus");
+  log.innerHTML += "<p><b>You:</b>" + escapeHtml(q) + "</p>";
+  if ((q.toLowerCase().includes("confirm delete") || q.includes("确认删除") || q.toLowerCase() === "confirm" || q === "确认") && pendingDelete) {
+    const target = pendingDelete; pendingDelete = null;
+    await softDeleteExpense(target);
+    log.innerHTML += "<p><b>Grey Cat:</b>" + escapeHtml(target.merchant + " " + target.amount + " " + target.currency + tr(" is now in the trash meow~ Restore it within 7 days from Me → Recently deleted.")) + "</p>";
+    status.textContent = "";
+    return;
+  }
+  if (q.toLowerCase().includes("spent the most") || q.toLowerCase().includes("most") || q.toLowerCase().includes("compare") || q.toLowerCase().includes("which month") || q.includes("花得最多") || q.includes("最多") || q.includes("比较") || q.includes("对比") || q.includes("哪个月")) {
+    log.innerHTML += "<p><b>Grey Cat:</b>" + escapeHtml(compareSummary() + " meow~") + "</p>";
+    status.textContent = "";
+    return;
+  }
+  status.textContent = "Grey cat is thinking…meow~";
+  try {
+    await ensureDeviceModel();
+    const prompt = "You are the grey cat helper inside the Bookzumi app — super cute, with a soft gentle tone."
+      + "Every reply must end with 'meow~', don't forget."
+      + "Only explain how to use this app, how tax works, how the exchange rate works, and how to read the report. Keep it short, 3-5 lines, and answer in the user's language."
+      + "Only use the numbers given below — never invent exchange rates or amounts. If you don't know, say so and ask the user to check the Confirm screen."
+      + "Deleting is the only exception: when the user asks you to delete an entry, first name the exact entry (merchant + amount + date) and ask them to reply 'confirm delete' — never delete without that confirmation. Never save or edit for the user; they check the Confirm screen and tap Save themselves."
+      + "Page state: " + chatContext() + " User question: " + q;
+    const result = await model.generateContent(prompt);
+    let ans = result.response.text().trim();
+    if (!ans.toLowerCase().endsWith("meow~") && !ans.toLowerCase().endsWith("meow")) ans += " meow~";
+    log.innerHTML += "<p><b>Grey Cat:</b>" + escapeHtml(ans) + "</p>";
+    if (q.toLowerCase().includes("delete") || q.includes("删")) {
+      const matches = expenses.filter(e => q.includes(e.merchant));
+      if (matches.length === 1) {
+        pendingDelete = matches[0];
+        log.innerHTML += "<p><b>Grey Cat:</b>" + escapeHtml(tr("Noted — you want to delete ") + matches[0].merchant + " " + matches[0].amount + " " + matches[0].currency + " " + matches[0].date + tr(", right? Reply 'confirm delete' and I'll delete it meow~ You can restore it within 7 days from Me → Recently deleted.")) + "</p>";
+      }
+    }
+    status.textContent = "";
+  } catch (e) {
+    status.textContent = "Grey cat didn't answer — Gemini may be busy (500). Try again in a minutemeow~：" + (e.message || e);
+  }
+}
+document.getElementById("btnChatSend").addEventListener("click", async () => {
+  const input = document.getElementById("chatInput");
+  const q = input.value.trim();
+  if (!q) return;
+  input.value = "";
+  await askChat(q);
+});
+document.querySelectorAll("#chatPanel [data-ask]").forEach(b => b.addEventListener("click", async () => { await askChat(b.dataset.ask); }));
+
+const walkCat = document.getElementById("walkCat");
+const walkImg = document.getElementById("walkCatImg");
+const walkBubble = document.getElementById("walkBubble");
+const WALK_FRAMES = ["walk-1.png","walk-2.png","walk-3.png","walk-4.png","walk-5.png","walk-6.png","walk-7.png","walk-8.png"];
+let walkX = 0, walkDir = 1, walkFrame = 0, walkState = "walk", walkPauseUntil = 0, walkTickCount = 0;
+let helpTimer = null;
+function showWalkBubble(text, ms) {
+  // Cat head can only have ONE bubble: hide "Click me for help" while the cat says something else,
+  // then a few seconds after that bubble is gone, bring "Click me" back.
+  const helpBubble = document.getElementById("helpBubble");
+  if (helpBubble) helpBubble.style.display = "none";
+  clearTimeout(helpTimer);
+  const dur = ms || 2000;
+  walkBubble.textContent = text; walkBubble.classList.add("show"); applyLang();
+  setTimeout(() => walkBubble.classList.remove("show"), dur);
+  helpTimer = setTimeout(() => { if (helpBubble) helpBubble.style.display = ""; }, dur + 3000);
+}
+function walkTick() {
+  const now = Date.now();
+  if (walkState === "idle") {
+    if (now > walkPauseUntil) { walkState = "walk"; }
+    return;
+  }
+  if (walkState === "held" || walkState === "falling") return;
+  // walking: 3 frames per second
+  walkX += walkDir * 3;
+  walkTickCount = (walkTickCount || 0) + 1;
+  if (walkTickCount % 3 === 0) {
+    walkFrame = (walkFrame + 1) % WALK_FRAMES.length;
+    walkImg.src = WALK_FRAMES[walkFrame];
+  }
+  walkCat.classList.toggle("flip", walkDir === -1);
+  walkCat.style.left = walkX + "px";
+  const W = window.innerWidth;
+  const catW = 180;
+  if (walkX > W - catW) { walkX = W - catW; walkDir = -1; }
+  if (walkX < 0) { walkX = 0; walkDir = 1; }
+  // random pause for an action, about every 6-10s
+  if (Math.random() < 0.012) {
+    walkState = "idle";
+    walkPauseUntil = now + 2000 + Math.random() * 1500;
+    const POSES = [
+      { src: "pose-sit.png", text: "Meow~" },
+      { src: "pose-sit.png", text: "Meow~" },
+      { src: "pose-lie.png", text: "Mew~" },
+      { src: "pose-sleep.png", text: "Meow meow meow~" },
+      { src: "pose-sleep.png", text: "Meow meow meow~" },
+      { src: "pose-stretch.png", text: "Mew mew~" },
+      { src: "pose-lick.png", text: "Meow~" },
+      { src: "pose-belly.png", text: "Mew~" },
+    ];
+    const actions = ["pose", "pose", "pose", "meow", "blink"];
+    const act = actions[Math.floor(Math.random() * actions.length)];
+    if (act === "pose") { const pose = POSES[Math.floor(Math.random() * POSES.length)]; walkImg.src = pose.src; showWalkBubble(pose.text, 2400); }
+    if (act === "meow") { showWalkBubble("Mew~", 1800); meow(); }
+    if (act === "blink") { walkImg.style.transform = "scaleY(.8)"; setTimeout(() => { walkImg.style.transform = ""; }, 300); showWalkBubble("Meow~", 1500); }
+  }
+}
+setInterval(walkTick, 100);
+// Pick the cat up and drop it: it falls to the ground, then gets up and keeps walking.
+// A tap (no drag) still toggles the chat panel.
+let isDragging = false, dragMoved = false, dragStartX = 0, dragStartY = 0, dragOffsetX = 0, dragOffsetY = 0;
+walkCat.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  isDragging = true; dragMoved = false;
+  dragStartX = e.clientX; dragStartY = e.clientY;
+  const rect = walkCat.getBoundingClientRect();
+  dragOffsetX = e.clientX - rect.left; dragOffsetY = e.clientY - rect.top;
+  walkState = "held";
+  walkCat.classList.add("held");
+  walkImg.src = "cat-idle.png";
+  showWalkBubble("Mew~", 2000);
+  walkCat.setPointerCapture(e.pointerId);
+});
+walkCat.addEventListener("pointermove", (e) => {
+  if (!isDragging) return;
+  if (Math.abs(e.clientX - dragStartX) > 10 || Math.abs(e.clientY - dragStartY) > 10) dragMoved = true;
+  walkX = Math.max(0, Math.min(window.innerWidth - 180, e.clientX - dragOffsetX));
+  walkCat.style.left = walkX + "px";
+  const bottom = Math.max(78, Math.min(window.innerHeight - 150, window.innerHeight - e.clientY - dragOffsetY - 40));
+  walkCat.style.bottom = bottom + "px";
+});
+walkCat.addEventListener("pointerup", () => {
+  if (!isDragging) return;
+  isDragging = false;
+  walkCat.classList.remove("held");
+  if (!dragMoved) {
+    // plain tap: toggle chat
+    walkState = "walk";
+    walkCat.style.bottom = "78px";
+    const panel = document.getElementById("chatPanel");
+    const isOpen = panel.style.display === "block";
+    panel.style.display = isOpen ? "none" : "block";
+    showWalkBubble(isOpen ? "Meow~" : "Mew~", 2000);
+    meow();
+    return;
+  }
+  // dropped: fall to the ground, lie there a moment, then get up and walk on
+  walkState = "falling";
+  walkCat.classList.add("falling");
+  walkCat.style.bottom = "78px";
+  setTimeout(() => {
+    walkCat.classList.remove("falling");
+    walkCat.classList.add("landed");
+    setTimeout(() => walkCat.classList.remove("landed"), 320);
+    walkImg.src = "pose-lie.png";
+    showWalkBubble("Meow~", 1800);
+    walkState = "idle";
+    walkPauseUntil = Date.now() + 1800;
+  }, 380);
+});
+
+// Weeds: grass grows on buttons every time the page opens, swipe over it to pull it out
+const WEED_PLANTS = ["plant-1.png", "plant-2.png", "plant-3.png", "plant-4.png", "plant-5.png"];
+let weedTotal = 0, weedPulled = 0;
+function growWeeds() {
+  const btns = Array.from(document.querySelectorAll("nav button, .green, .ghost")).slice(0, 10);
+  btns.forEach(btn => {
+    if (Math.random() < 0.35) return; // not every button, about 2/3 get grass
+    btn.classList.add("weed-host");
+    const weed = document.createElement("img");
+    weed.src = WEED_PLANTS[Math.floor(Math.random() * WEED_PLANTS.length)];
+    weed.draggable = false;
+    weed.alt = "Grass";
+    weed.className = "weed";
+    weed.style.left = (5 + Math.random() * 70) + "%";
+    weed.style.top = "-34px"; // root on the button's top border, grass grows outside the border
+    weedTotal++;
+    const pull = (e) => {
+      if (weed.classList.contains("weeded")) return;
+      weed.classList.add("weeded");
+      weedPulled++;
+      setTimeout(() => weed.remove(), 300);
+      if (weedPulled === weedTotal) setTimeout(() => toast("Meow meow meow~ 🌱"), 300);
+    };
+    weed.addEventListener("pointerenter", pull);
+    weed.addEventListener("pointerover", pull);
+    weed.addEventListener("pointermove", pull);
+    weed.addEventListener("pointerdown", pull);
+    weed.addEventListener("touchstart", pull, { passive: true });
+    btn.appendChild(weed);
+  });
+}
+growWeeds();
+document.getElementById("btnAddProject").addEventListener("click", () => {
+  const name = document.getElementById("projectName").value.trim();
+  const status = document.getElementById("projectAddStatus");
+  if (!name) { status.textContent = "Type a name first, e.g. Work."; return; }
+  if (projects.includes(name)) { status.textContent = "This identity already exists."; return; }
+  projects.push(name); saveProjects(); renderProjects(); renderHome(); renderReport();
+  document.getElementById("projectName").value = "";
+  status.textContent = "Added identity: " + name + " — you can pick it when logging and filtering.";
+});
+document.getElementById("btnAddCategory").addEventListener("click", () => {
+  const name = document.getElementById("categoryName").value.trim();
+  const status = document.getElementById("categoryAddStatus");
+  if (!name) { status.textContent = "Type a name first, e.g. Gifts."; return; }
+  if (categories.includes(name)) { status.textContent = "This category already exists."; return; }
+  categories.push(name); saveCategories(); renderCategories(); renderHome(); renderReport();
+  document.getElementById("categoryName").value = "";
+  status.textContent = "Added category: " + name + " — you can pick it when logging an expense.";
+});
+document.getElementById("btnAddProjectTab").addEventListener("click", () => showTab("me"));
+renderProjects(); renderCategories(); renderProfile();
+document.getElementById("btnSaveProfileName").addEventListener("click", () => {
+  const v = (document.getElementById("profileNameInput").value || "").trim().slice(0, 24);
+  profile.name = v || "User_001"; saveProfile(); renderProfile();
+  document.getElementById("profileStatus").textContent = "Saved ✓";
+});
+document.querySelectorAll(".avatar-pick").forEach(b => b.addEventListener("click", () => {
+  profile.avatar = b.dataset.avatar; saveProfile(); renderProfile();
+  document.getElementById("profileStatus").textContent = "Saved ✓";
+}));
+document.getElementById("btnAvatarUpload").addEventListener("click", () => document.getElementById("avatarFile").click());
+document.getElementById("avatarFile").addEventListener("change", async (e) => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const dataUrl = await makeReceiptThumb(f);
+  if (!dataUrl) { document.getElementById("profileStatus").textContent = "That photo didn't work — try another one."; return; }
+  profile.avatar = dataUrl; saveProfile(); renderProfile();
+  document.getElementById("profileStatus").textContent = "Saved ✓";
+  e.target.value = "";
+});
+fetchRates().then(() => { renderHome(); renderReport(); });
+renderHome(); renderReport();
+</script>
+</body>
+</html>
